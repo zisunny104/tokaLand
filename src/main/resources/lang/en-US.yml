@@ -53,6 +53,7 @@ tools:
   ownerHeader: "§b[Land] ${0} owns ${1} claims:"
   ownerRow: "§7- §r${0}"
   resetDone: "§a[Land] ${0} now covers the current selection."
+  resetTeleportOutside: "§e[Land] The old teleport point of ${0} is outside the new selection, nothing was changed. Set a teleport point inside the new selection with /land tpl, then run reset again."
   clearNone: "§e[Land] No player claims in the selection."
   clearPreview: "§e[Land] ${0} claims in the selection; run /land clear confirm to delete them (no refund):"
   clearDone: "§a[Land] Deleted ${0} claims."

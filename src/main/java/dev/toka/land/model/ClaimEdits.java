@@ -44,8 +44,13 @@ public final class ClaimEdits {
     }
     /** Replaces the claim's whole shape with one selection; the teleport point must still lie inside it. */
     public static LandClaim reshape(LandClaim c,LandSelection part){
+        return reshape(c,part,null);
+    }
+    /** @param teleport the new teleport point, which must lie inside the new shape; null keeps the one the claim has */
+    public static LandClaim reshape(LandClaim c,LandSelection part,ClaimDetails.TeleportPoint teleport){
+        var details=teleport==null?c.details():c.details().withTeleport(teleport);
         return new LandClaim(c.id(),c.name(),c.kind(),c.type(),c.ownerId(),c.parentClaimId(),c.inheritOwner(),c.inheritPermissions(),
-                List.of(part),c.accessGrants(),c.accessPolicy(),c.localizedNames(),c.legacyOwnerName(),c.ownerNameSnapshot(),c.details());
+                List.of(part),c.accessGrants(),c.accessPolicy(),c.localizedNames(),c.legacyOwnerName(),c.ownerNameSnapshot(),details);
     }
     /** Same claim in another world: selection IDs are kept and the teleport point moves with it. */
     public static LandClaim inWorld(LandClaim c,String world){

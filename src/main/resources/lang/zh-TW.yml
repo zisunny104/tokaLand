@@ -53,6 +53,7 @@ tools:
   ownerHeader: "§b[領地] ${0} 擁有 ${1} 塊領地："
   ownerRow: "§7- §r${0}"
   resetDone: "§a[領地] 已將 ${0} 的範圍改為目前選區。"
+  resetTeleportOutside: "§e[領地] ${0} 原本的傳送點不在新選區內，沒有更動。請在新選區內用 /land tpl 設定傳送點，再重新執行 reset。"
   clearNone: "§e[領地] 選區內沒有玩家領地。"
   clearPreview: "§e[領地] 選區內有 ${0} 塊領地，輸入 /land clear confirm 刪除（不退款）："
   clearDone: "§a[領地] 已刪除 ${0} 塊領地。"

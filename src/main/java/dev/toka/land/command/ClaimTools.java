@@ -48,8 +48,11 @@ final class ClaimTools {
 
     boolean reset(Player player, LandClaim target) {
         plugin.management().reset(player, target).whenComplete((revision, error) -> plugin.getServer().getScheduler().scheduleTask(plugin, () -> {
-            if (error != null) send(player, "purchase.unavailable", reason(error));
-            else send(player, "tools.resetDone", target.name());
+            if (error != null) {
+                String why = reason(error);
+                if (why.equals("TELEPORT_OUTSIDE_NEW_SELECTION")) send(player, "tools.resetTeleportOutside", target.name());
+                else send(player, "purchase.unavailable", why);
+            } else send(player, "tools.resetDone", target.name());
         }));
         return true;
     }

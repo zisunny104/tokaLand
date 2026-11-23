@@ -126,12 +126,25 @@ public final class Management implements cn.nukkit.event.Listener {
         if (!player.hasPermission("tokaland.admin")) throw new IllegalStateException("MANAGE_DENIED");
     }
 
-    /** Administrators only: gives the claim the current selection as its whole shape. */
+    /**
+     * Administrators only: gives the claim the current selection as its whole shape. The teleport point set on the
+     * selection becomes the claim's; without one the claim keeps its own, which must still lie inside the new shape.
+     */
     public CompletableFuture<String> reset(Player player, LandClaim claim) {
         requireAdmin(player);
         if (trading.hasPending(claim.id())) throw new IllegalStateException("TRANSACTION_RECOVERY_PENDING");
         if (claim.kind() != ClaimKind.PLAYER) throw new IllegalStateException("CLAIM_NOT_PLAYER");
-        return lands.edit(claim, ClaimEdits.reshape(claim, draft(player)));
+        var tool = plugin.selectionTool();
+        var draft = tool == null ? null : tool.get(player.getUniqueId());
+        if (draft == null) throw new IllegalStateException("SELECTION_REQUIRED");
+        var part = draft.geometry();
+        var point = draft.teleport();
+        if (point == null) {
+            var old = claim.details().teleport();
+            if (old != null && !part.contains(old.world(), (int) Math.floor(old.x()), (int) Math.floor(old.y()), (int) Math.floor(old.z())))
+                throw new IllegalStateException("TELEPORT_OUTSIDE_NEW_SELECTION");
+        }
+        return lands.edit(claim, ClaimEdits.reshape(claim, part, point));
     }
 
     /** Player claims the selection touches. Remembered per administrator so {@link #clearConfirmed} deletes exactly this list. */
