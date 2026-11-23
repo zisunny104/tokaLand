@@ -193,7 +193,7 @@ help:
   status: "§e/land status §7- §bShow the claim count and state"
   adminList: "§e/land list <page> §7- §bList all claims by page"
   adminInfo: "§e/land info <claim id> §7- §bShow the owner and all parts"
-  facCreate: "§e/fac <type> [name] §7- §bCreate; same name and type adds a part"
+  facCreate: "§e/fac set <type> [name] §7- §bCreate; same name and type adds a part (set may be left out)"
   facList: "§e/fac list [page] §7- §bList facilities"
   facDel: "§e/fac del [name] [confirm] §7- §bDelete (permanent, no refund); without a name, the facility under your feet"
   facType: "§e/fac type [name] <type> §7- §bChange the type, shape unchanged"

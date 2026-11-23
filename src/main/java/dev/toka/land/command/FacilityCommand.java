@@ -46,7 +46,19 @@ public final class FacilityCommand extends Command {
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         if (action.equals("select")) return SelectionCommand.execute(plugin, player, args, "select.coordinatesFac");
-        if (FacilityTypes.SUBCOMMANDS.contains(action)) return facilityMaintenance(player, args);
+        // "set" reads like /land set: the same as /fac <type> [name].
+        if (action.equals("set")) {
+            args = Arrays.copyOfRange(args, 1, args.length);
+            if (args.length == 0) {
+                help.showTopic(player, "facility");
+                return true;
+            }
+            action = args[0].toLowerCase(Locale.ROOT);
+            if (FacilityTypes.SUBCOMMANDS.contains(action)) {
+                send(sender, "facility.unknownType", String.join(", ", plugin.facilities().types().names()));
+                return true;
+            }
+        } else if (FacilityTypes.SUBCOMMANDS.contains(action)) return facilityMaintenance(player, args);
         if(args.length<1||args.length>2){help.showTopic(player,"facility");return true;}
         try{
             String type=args[0].toLowerCase(Locale.ROOT),name=args.length==2?args[1]:null;

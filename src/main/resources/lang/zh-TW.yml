@@ -193,7 +193,7 @@ help:
   status: "§e/land status §7- §b查看資料筆數與管理狀態"
   adminList: "§e/land list <頁碼> §7- §b分頁列出全部領地"
   adminInfo: "§e/land info <領地ID> §7- §b查詢擁有者與所有選區"
-  facCreate: "§e/fac <類型> [名稱] §7- §b建立；同名同類型則追加選區"
+  facCreate: "§e/fac set <類型> [名稱] §7- §b建立；同名同類型則追加選區（也可省略 set）"
   facList: "§e/fac list [頁] §7- §b列出設施"
   facDel: "§e/fac del [名稱] [confirm] §7- §b刪除（永久、不退款）；名稱省略時為腳下的設施"
   facType: "§e/fac type [名稱] <類型> §7- §b改類型，範圍不變"
