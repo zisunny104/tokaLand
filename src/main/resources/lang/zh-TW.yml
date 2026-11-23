@@ -11,11 +11,11 @@ command:
   reloaded: "§a已重新讀取設定與語言。"
 management:
   treasuryShort: "§e[領地] 公有帳戶餘額不足以退款。若仍要刪除且放棄退款，請在指令最後加上 norefund。"
-  saleStarted: "§b[領地] 正在保存刪除與退款交易，請等待結果。"
+  saleStarted: "§b[領地] 正在儲存刪除與退款交易，請等待結果。"
   saleResult: "§b[領地] 刪除／退款狀態：${0}；編號：${1}；${2}"
   ambiguous: "§e[領地] 同時命中多筆，請在指令最後指定領地 ID 或唯一名稱："
   target: "§b${0} §7${1}"
-  saved: "§a[領地] 資料已保存並讀回確認：${0}"
+  saved: "§a[領地] 資料已儲存並讀回確認：${0}"
   groupHeader: "§b[領地] ${1}（${0}）的分享成員："
   member: "§7${0} §r${1} §8(${2}) §7${3}"
   # ${0}=領地顯示名稱 ${1}=加入者 ${2}=身分 ${3}=領地名稱
@@ -29,7 +29,7 @@ leave:
 tpaccess:
   done: "§a[領地] 「${0}」的傳送點現在開放給：${1}"
 purchase:
-  teleportSet: "§a[領地] 領地傳送點設置完成，接著使用 /land set <領地名稱>。"
+  teleportSet: "§a[領地] 領地傳送點設定完成，接著使用 /land set <領地名稱>。"
   height: "§b[領地] 忽略高度：${0}；請重新設定傳送點。"
   started: "§b[領地] 正在處理購地交易，請等待結果。"
   result: "§b[領地] 交易狀態：${0}；編號：${1}；${2}"
@@ -157,7 +157,7 @@ help:
   sub: "§e/land sub <名稱> §7- §b用選區切出下級領地；上級領地由選區位置自動判斷，選區要完全在同一塊上級領地內"
   leaseMenu: "§e/land lease §7- §b開啟租賃視窗"
   leaseOffer: "§e/land lease offer <下級領地> <租金> [天數] §7- §b開放出租；天數 -1 為沒有期限，需開啟 lease.allow-perpetual"
-  leaseSet: "§e/land lease set <下級領地> <max|grace|renew|discount|rent> <值> §7- §b最多預付期數／寬限天數／自動續租 on 或 off／預付折扣 期數:百分比／租金"
+  leaseSet: "§e/land lease set <下級領地> <max|grace|renew|discount|rent> <值> §7- §b最多預付期數／寬限天數／自動續租 on 或 off／預付折扣 期數：百分比／租金"
   leaseCancel: "§e/land lease cancel <下級領地> §7- §b取消出租；已有人承租時不能取消"
   leaseRent: "§e/land lease rent <下級領地> [期數] [start yyyy-MM-dd] [end yyyy-MM-dd] §7- §b承租；start 為起始日，end 為最晚終止日"
   leaseRelease: "§e/land lease release <下級領地> §7- §b結束租賃；已付租金不退，起始日前的預約會退款"
@@ -387,8 +387,8 @@ log:
   buyRecovered: "§b購地交易恢復 §a${0} ${1}"
   sellRecovered: "§b售地交易恢復 §a${0} ${1}"
   tradeApiMissing: "§e購地交易 API 尚未就緒 §a${0}"
-  salesPending: "§c售地交易仍在保存，保留儲存鎖"
-  purchasesPending: "§c購地交易仍在保存，保留儲存鎖"
+  salesPending: "§c售地交易仍在儲存，保留儲存鎖"
+  purchasesPending: "§c購地交易仍在儲存，保留儲存鎖"
 select:
   coordinatesLand: "用法：/land select <x1 y1 z1> <x2 y2 z2>"
   coordinatesFac: "用法：/fac select <x1 y1 z1> <x2 y2 z2>"
