@@ -35,6 +35,18 @@ public class FacilityTypesTest {
         new FacilityTypes(Map.of("Bad Name", new FacilityTypes.Reach(0, 0)));
     }
 
+    @Test public void everyFacSubcommandIsRejectedAsAType() {
+        for (String word : FacilityTypes.SUBCOMMANDS) {
+            try {
+                new FacilityTypes(Map.of(word, new FacilityTypes.Reach(0, 0)));
+                fail(word);
+            } catch (IllegalArgumentException expected) {
+                // rejected
+            }
+        }
+        assertTrue(FacilityTypes.SUBCOMMANDS.containsAll(java.util.Set.of("show", "info", "select", "expand")));
+    }
+
     @Test(expected = IllegalArgumentException.class) public void subcommandNameIsRejectedAsAType() {
         new FacilityTypes(Map.of("lock", new FacilityTypes.Reach(0, 0)));
     }

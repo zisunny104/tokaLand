@@ -195,10 +195,10 @@ help:
   adminInfo: "§e/land info <claim id> §7- §bShow the owner and all parts"
   facCreate: "§e/fac <type> [name] §7- §bCreate; same name and type adds a part"
   facList: "§e/fac list [page] §7- §bList facilities"
-  facDel: "§e/fac del <name> [confirm] §7- §bDelete (permanent, no refund)"
-  facType: "§e/fac type <name> <type> §7- §bChange the type, shape unchanged"
-  facMode: "§e/fac mode <name> <open|protect|private> §7- §bWho may build"
-  facLock: "§e/fac lock <name> [on|off] §7- §bLock; while locked it can only be unlocked"
+  facDel: "§e/fac del [name] [confirm] §7- §bDelete (permanent, no refund); without a name, the facility under your feet"
+  facType: "§e/fac type [name] <type> §7- §bChange the type, shape unchanged"
+  facMode: "§e/fac mode [name] <open|protect|private> §7- §bWho may build"
+  facLock: "§e/fac lock [name] [on|off] §7- §bLock; while locked it can only be unlocked"
 grant:
   done: "§a[Land] Created ${1} for ${0} (free, not refundable)."
 refund:

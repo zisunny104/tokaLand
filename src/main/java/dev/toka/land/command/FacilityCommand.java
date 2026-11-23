@@ -7,6 +7,8 @@ import cn.nukkit.command.data.*;
 import dev.toka.land.Main;
 import dev.toka.land.model.AccessPolicy;
 import dev.toka.land.model.ClaimKind;
+import dev.toka.land.model.ClaimTargets;
+import dev.toka.land.model.LandClaim;
 import dev.toka.land.model.FacilityTypes;
 import java.util.*;
 
@@ -72,35 +74,61 @@ public final class FacilityCommand extends Command {
                     for(int i=(page-1)*10;i<Math.min(page*10,all.size());i++)send(player,"facility.listRow",all.get(i).id(),all.get(i).name(),all.get(i).type(),all.get(i).accessPolicy().mode()+(all.get(i).accessPolicy().locked()?"+LOCK":""));
                 }
                 case "del" -> {
-                    if(args.length<2||args.length>3){send(player,"command.usage");return true;}
-                    var target=facilities.find(args[1]);
+                    boolean confirmed = args.length >= 2 && args[args.length - 1].equalsIgnoreCase("confirm");
+                    int given = args.length - 1 - (confirmed ? 1 : 0);
+                    if (given > 1) { send(player, "command.usage"); return true; }
+                    var target = target(player, given == 1 ? args[1] : null);
                     // Deleting is permanent and unrefunded, so it needs an explicit confirm after naming the target.
-                    if(args.length==2){send(player,"facility.deleteConfirm",target.name(),target.id());return true;}
-                    if(!args[2].equalsIgnoreCase("confirm")){send(player,"command.usage");return true;}
-                    facilities.delete(player,target.id().toString()).whenComplete((r,e)->done(player,e,"facility.deleted",target.name()));
+                    if (!confirmed) { send(player, "facility.deleteConfirm", target.name(), target.id()); return true; }
+                    facilities.delete(player, target.id().toString()).whenComplete((r, e) -> done(player, e, "facility.deleted", target.name()));
                 }
                 case "type" -> {
-                    if(args.length!=3){send(player,"command.usage");return true;}
-                    facilities.retype(player,args[1],args[2]).whenComplete((r,e)->done(player,e,"facility.retyped",args[1],args[2]));
+                    if (args.length < 2 || args.length > 3) { send(player, "command.usage"); return true; }
+                    var target = target(player, args.length == 3 ? args[1] : null);
+                    String type = args[args.length - 1];
+                    facilities.retype(player, target.id().toString(), type).whenComplete((r, e) -> done(player, e, "facility.retyped", target.name(), type));
                 }
                 case "mode" -> {
-                    if(args.length!=3){send(player,"command.usage");return true;}
-                    var mode=switch(args[2].toLowerCase(Locale.ROOT)){case "open"->AccessPolicy.Mode.OPEN;case "protect"->AccessPolicy.Mode.PROTECT;case "private"->AccessPolicy.Mode.PRIVATE;default->null;};
-                    if(mode==null){send(player,"command.usage");return true;}
-                    facilities.mode(player,args[1],mode).whenComplete((r,e)->done(player,e,"facility.moded",args[1],mode));
+                    if (args.length < 2 || args.length > 3) { send(player, "command.usage"); return true; }
+                    var mode = switch (args[args.length - 1].toLowerCase(Locale.ROOT)) {
+                        case "open" -> AccessPolicy.Mode.OPEN;
+                        case "protect" -> AccessPolicy.Mode.PROTECT;
+                        case "private" -> AccessPolicy.Mode.PRIVATE;
+                        default -> null;
+                    };
+                    if (mode == null) { send(player, "command.usage"); return true; }
+                    var target = target(player, args.length == 3 ? args[1] : null);
+                    facilities.mode(player, target.id().toString(), mode).whenComplete((r, e) -> done(player, e, "facility.moded", target.name(), mode));
                 }
                 case "lock" -> {
-                    if(args.length<2||args.length>3){send(player,"command.usage");return true;}
-                    boolean on=args.length==2||args[2].equalsIgnoreCase("on");
-                    if(args.length==3&&!on&&!args[2].equalsIgnoreCase("off")){send(player,"command.usage");return true;}
-                    facilities.lock(player,args[1],on).whenComplete((r,e)->done(player,e,on?"facility.locked":"facility.unlocked",args[1]));
+                    if (args.length > 3) { send(player, "command.usage"); return true; }
+                    String last = args.length >= 2 ? args[args.length - 1] : "";
+                    boolean hasSwitch = args.length >= 2 && (last.equalsIgnoreCase("on") || last.equalsIgnoreCase("off"));
+                    if (args.length == 3 && !hasSwitch) { send(player, "command.usage"); return true; }
+                    boolean on = !hasSwitch || last.equalsIgnoreCase("on");
+                    String name = args.length == 3 || args.length == 2 && !hasSwitch ? args[1] : null;
+                    var target = target(player, name);
+                    facilities.lock(player, target.id().toString(), on).whenComplete((r, e) -> done(player, e, on ? "facility.locked" : "facility.unlocked", target.name()));
                 }
                 case "show", "info" -> showOrInfo(player, args);
                 default -> send(player,"command.usage");
             }
         }catch(NumberFormatException invalid){send(player,"command.invalidPage");}
+        catch(ClaimTargets.Ambiguous ambiguous){
+            send(player,"management.ambiguous");
+            for(var match:ambiguous.matches())send(player,"management.target",match.name(),match.id());
+        }
         catch(IllegalArgumentException|IllegalStateException failure){send(player,"purchase.unavailable",failure.getMessage());}
         return true;
+    }
+
+    /** Like the land commands: a name picks one facility, no name means the facility under the player's feet. */
+    private LandClaim target(Player player, String name) {
+        var candidates = name == null
+                ? plugin.findAllAt(player.getLevel().getFolderName(), player.getFloorX(), player.getFloorY(), player.getFloorZ())
+                        .stream().filter(claim -> claim.kind() == ClaimKind.FACILITY).toList()
+                : plugin.facilities().list();
+        return ClaimTargets.resolve(candidates, name);
     }
 
     private void showOrInfo(Player player, String[] args) {
