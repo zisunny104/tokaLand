@@ -42,7 +42,8 @@ public final class ProtectionDecision {
                 allowed=ClaimAccess.allows(index,claim.id(),actor.id(),action,false,subjectMatches);
             else allowed=ClaimAccess.allows(index,claim.id(),actor.id(),action,
                         claim.accessPolicy().mode()==AccessPolicy.Mode.OPEN,subjectMatches)
-                    ||claim.accessPolicy().mode()==AccessPolicy.Mode.PROTECT&&protectedAuthority.test(claim,action);
+                    ||claim.accessPolicy().mode()==AccessPolicy.Mode.PROTECT&&protectedAuthority.test(claim,action)
+                    ||claim.accessPolicy().mode()==AccessPolicy.Mode.USE&&action==ClaimPermission.INTERACT;
             if(!allowed)denied.add(claim.id());
         }
         return new Result(denied.isEmpty(),denied.isEmpty()?"ALLOW":"CLAIM_DENIED",List.copyOf(denied));

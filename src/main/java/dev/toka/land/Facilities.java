@@ -113,7 +113,7 @@ public final class Facilities {
         return lands.edit(claim, ClaimEdits.facilityType(claim, type.toLowerCase(Locale.ROOT)));
     }
 
-    /** Sets who may build: PRIVATE (administrators only), OPEN (anyone) or PROTECT (administrators and the external authority). */
+    /** Sets who may build: PRIVATE (administrators only), OPEN (anyone), PROTECT (administrators and the external authority) or USE (anyone may use and farm, administrators build). */
     public CompletableFuture<String> mode(Player player, String idOrName, AccessPolicy.Mode mode) {
         LandClaim claim = editable(player, idOrName);
         return lands.edit(claim, ClaimEdits.policy(claim, new AccessPolicy(mode, false)));

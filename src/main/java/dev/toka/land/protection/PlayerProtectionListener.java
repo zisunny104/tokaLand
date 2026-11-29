@@ -14,6 +14,7 @@ import cn.nukkit.event.player.PlayerInteractEvent;
 import cn.nukkit.level.Position;
 import com.google.gson.JsonParser;
 import dev.toka.land.Main;
+import dev.toka.land.model.AccessPolicy;
 import dev.toka.land.model.ClaimPermission;
 import java.util.function.*;
 
@@ -25,6 +26,8 @@ public final class PlayerProtectionListener implements Listener {
     private final Check check;
     private final BiConsumer<Player,String> denied;
     private final Main plugin;
+    /** Whether the position is in a facility in USE mode. */
+    BiPredicate<Player,Position> useArea=(player,target)->false;
 
     public PlayerProtectionListener(Main plugin){
         this(plugin,Main::ownsLand,(player,target,action)->{
@@ -33,6 +36,8 @@ public final class PlayerProtectionListener implements Listener {
                 target.getFloorX(),target.getFloorY(),target.getFloorZ(),action.name())).getAsJsonObject();
             return new Decision(answer.get("status").getAsString().equals("ALLOW")&&answer.get("allowed").getAsBoolean(),answer.get("reason").getAsString());
         },(player,reason)->{if(player!=null)player.sendMessage(plugin.texts().text(player,"ui.denied",reason));});
+        useArea=(player,target)->target!=null&&target.getLevel()!=null&&plugin.index().findAllAt(target.getLevel().getFolderName(),
+            target.getFloorX(),target.getFloorY(),target.getFloorZ()).stream().anyMatch(claim->claim.accessPolicy().mode()==AccessPolicy.Mode.USE);
     }
     PlayerProtectionListener(BooleanSupplier active,Check check,BiConsumer<Player,String> denied){
         this(null,active,check,denied);
@@ -46,13 +51,34 @@ public final class PlayerProtectionListener implements Listener {
         if(!result.allowed()){event.setCancelled();denied.accept(player,result.reason());}
     }
     @EventHandler(ignoreCancelled=true)
-    public void onBreak(BlockBreakEvent event){enforce(event,event.getPlayer(),event.getBlock(),ClaimPermission.BUILD);}
+    public void onBreak(BlockBreakEvent event){build(event,event.getPlayer(),event.getBlock(),()->UseRules.mayHarvest(event.getBlock()));}
     @EventHandler(ignoreCancelled=true)
-    public void onPlace(BlockPlaceEvent event){enforce(event,event.getPlayer(),event.getBlock(),ClaimPermission.BUILD);}
+    public void onPlace(BlockPlaceEvent event){build(event,event.getPlayer(),event.getBlock(),()->UseRules.mayPlant(event.getBlock()));}
+    /** Building, with the planting and harvesting a facility in USE mode lets anyone do. */
+    private void build(Event event,Player player,Position target,BooleanSupplier farming){
+        if(event.isCancelled()||!active.getAsBoolean())return;
+        Decision result=check.evaluate(player,target,ClaimPermission.BUILD);
+        if(result.allowed())return;
+        if(useArea.test(player,target)&&farming.getAsBoolean()&&check.evaluate(player,target,ClaimPermission.INTERACT).allowed())return;
+        event.setCancelled();denied.accept(player,result.reason());
+    }
+    /** In a facility in USE mode, using something must not turn into changing the building without the right to build. */
+    private void guard(Event event,Player player,Position target,BooleanSupplier changes){
+        if(event.isCancelled()||!active.getAsBoolean()||!useArea.test(player,target)||!changes.getAsBoolean())return;
+        enforce(event,player,target,ClaimPermission.BUILD);
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onSignChange(SignChangeEvent event){guard(event,event.getPlayer(),event.getBlock(),()->true);}
     @EventHandler(ignoreCancelled=true)
     public void onInteract(PlayerInteractEvent event){
         switch(event.getAction()){
-            case LEFT_CLICK_BLOCK,RIGHT_CLICK_BLOCK,PHYSICAL -> enforce(event,event.getPlayer(),event.getBlock(),ClaimPermission.INTERACT);
+            case LEFT_CLICK_BLOCK,RIGHT_CLICK_BLOCK,PHYSICAL -> {
+                enforce(event,event.getPlayer(),event.getBlock(),ClaimPermission.INTERACT);
+                var action=event.getAction();
+                guard(event,event.getPlayer(),event.getBlock(),()->action==PlayerInteractEvent.Action.PHYSICAL
+                    ?event.getBlock().getId()==cn.nukkit.block.Block.FARMLAND
+                    :action==PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK&&UseRules.changesBuilding(event.getBlock(),event.getItem()));
+            }
             // Nukkit supplies a placeholder block at 0,0,0 for air clicks. It is not the action target.
             case LEFT_CLICK_AIR,RIGHT_CLICK_AIR -> { }
         }
@@ -61,7 +87,10 @@ public final class PlayerProtectionListener implements Listener {
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event){
         // Boarding a boat or an empty minecart is not an interaction with the land; the ones that hold items stay protected
         if(event.getEntity() instanceof EntityMinecartEmpty||(event.getEntity() instanceof EntityBoat&&!(event.getEntity() instanceof EntityChestBoat)))return;
-        if(event.getEntity()!=null)enforce(event,event.getPlayer(),event.getEntity().getPosition(),ClaimPermission.INTERACT);
+        if(event.getEntity()!=null){
+            enforce(event,event.getPlayer(),event.getEntity().getPosition(),ClaimPermission.INTERACT);
+            guard(event,event.getPlayer(),event.getEntity().getPosition(),()->event.getEntity() instanceof cn.nukkit.entity.item.EntityArmorStand);
+        }
     }
     @EventHandler(ignoreCancelled=true)
     public void onEntityDamage(EntityDamageByEntityEvent event){
@@ -86,5 +115,6 @@ public final class PlayerProtectionListener implements Listener {
     public void onFrameDrop(ItemFrameDropItemEvent event){
         Position target=event.getItemFrame()!=null?event.getItemFrame():event.getBlock();
         enforce(event,event.getPlayer(),target,ClaimPermission.INTERACT);
+        guard(event,event.getPlayer(),target,()->true);
     }
 }

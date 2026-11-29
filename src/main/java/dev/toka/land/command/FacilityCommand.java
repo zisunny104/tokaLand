@@ -106,6 +106,7 @@ public final class FacilityCommand extends Command {
                         case "open" -> AccessPolicy.Mode.OPEN;
                         case "protect" -> AccessPolicy.Mode.PROTECT;
                         case "private" -> AccessPolicy.Mode.PRIVATE;
+                        case "use" -> AccessPolicy.Mode.USE;
                         default -> null;
                     };
                     if (mode == null) { send(player, "command.usage"); return true; }
