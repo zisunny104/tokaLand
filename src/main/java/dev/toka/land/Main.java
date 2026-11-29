@@ -109,6 +109,8 @@ public final class Main extends PluginBase {
         getServer().getScheduler().scheduleRepeatingTask(this, () -> topbar.refresh(), 20);
         plugins.registerEvents(topbar, this);
         plugins.registerEvents(window, this);
+        facilityWindow = new dev.toka.land.form.FacilityWindow(this);
+        plugins.registerEvents(facilityWindow, this);
         plugins.registerEvents(trading, this);
         plugins.registerEvents(management, this);
         plugins.registerEvents(new PlayerProtectionListener(this), this);
@@ -229,6 +231,9 @@ public final class Main extends PluginBase {
     // ---- Entry points other plugins call by reflection; names and signatures are a contract --------------------
 
     /** Main-thread API. UNAVAILABLE must never be interpreted as permission to edit. */
+    private dev.toka.land.form.FacilityWindow facilityWindow;
+    public dev.toka.land.form.FacilityWindow facilityWindow() { return facilityWindow; }
+
     public static String queryProtectionJson(Player player, String world, int x, int y, int z, String action) {
         Main main = instance;
         if (main == null || !ownsLand()) return ProtectionQueries.notActive();

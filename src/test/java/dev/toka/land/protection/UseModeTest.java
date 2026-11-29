@@ -10,7 +10,7 @@ public class UseModeTest {
     private static PlayerProtectionListener visitor(boolean useArea){
         var listener=new PlayerProtectionListener(()->true,
             (p,target,action)->new PlayerProtectionListener.Decision(action==ClaimPermission.INTERACT,"DENIED"),(p,r)->{});
-        listener.useArea=(p,target)->useArea;
+        listener.useArea=(p,target)->useArea?dev.toka.land.model.UseFeature.DEFAULTS:null;
         return listener;
     }
     private static boolean placeCancelled(PlayerProtectionListener listener,Block block){

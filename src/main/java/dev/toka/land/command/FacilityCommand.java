@@ -21,7 +21,7 @@ public final class FacilityCommand extends Command {
         this.plugin = plugin;
         setPermission("tokaland.admin");
         help = new HelpPages("fac", List.of(new HelpPages.Section("facility", "tokaland.admin", false,
-                List.of("facCreate", "facList", "facShow", "facInfo", "facSelect", "facExpand", "facDel", "facType", "facMode", "facLock"))),
+                List.of("facCreate", "facList", "facShow", "facInfo", "facSelect", "facExpand", "facDel", "facType", "facMode", "facMenu", "facLock"))),
                 (sender, key, args) -> plugin.texts().text(sender, key, args));
         Map<String, CommandParameter[]> parameters = new HashMap<>();
         Set<String> actions = new TreeSet<>(FacilityTypes.SUBCOMMANDS);
@@ -103,6 +103,10 @@ public final class FacilityCommand extends Command {
                     var target = target(player, args.length == 3 ? args[1] : null);
                     String type = args[args.length - 1];
                     facilities.retype(player, target.id().toString(), type).whenComplete((r, e) -> done(player, e, "facility.retyped", target.name(), type));
+                }
+                case "menu" -> {
+                    if (args.length > 2) { send(player, "command.usage"); return true; }
+                    plugin.facilityWindow().open(player, target(player, args.length == 2 ? args[1] : null));
                 }
                 case "mode" -> {
                     if (args.length < 2 || args.length > 3) { send(player, "command.usage"); return true; }

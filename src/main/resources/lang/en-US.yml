@@ -114,6 +114,24 @@ window:
   teleport: "Teleport"
   teleportFailed: "§cYou cannot be teleported right now."
 facility:
+  window:
+    title: "Facility: ${0}"
+    mode: "Mode"
+    saved: "§aFacility settings saved."
+    failed: "§cFacility settings not saved (locked, or the data changed)."
+    modes:
+      PRIVATE: "Private: administrators and grants"
+      OPEN: "Open: anyone may build"
+      PROTECT: "Protect: administrators and external systems"
+      USE: "Use: the switches below"
+    features:
+      CONTAINERS: "Chests and furnaces"
+      INTERACT: "Doors, buttons, work blocks"
+      PLANT: "Planting and tilling"
+      HARVEST: "Harvesting"
+      TOOLS: "Axe, shovel, honeycomb"
+      LIQUID: "Buckets, fire, spawn eggs"
+      DECOR: "Frames, pots, armour stands, signs"
   created: "§a[Facility] Created ${0} (${1})."
   extended: "§a[Facility] Added a part to ${0}."
   unknownType: "§e[Facility] Unknown type. Available: ${0}"
@@ -198,6 +216,7 @@ help:
   facList: "§e/fac list [page] §7- §bList facilities"
   facDel: "§e/fac del [name] [confirm] §7- §bDelete (permanent, no refund); without a name, the facility under your feet"
   facType: "§e/fac type [name] <type> §7- §bChange the type, shape unchanged"
+  facMenu: "§e/fac menu [name] §7- §bWindow for the mode and the USE mode switches"
   facMode: "§e/fac mode [name] <open|protect|private|use> §7- §bWho may build; use: use and farm, no building changes"
   facLock: "§e/fac lock [name] [on|off] §7- §bLock; while locked it can only be unlocked"
 grant:

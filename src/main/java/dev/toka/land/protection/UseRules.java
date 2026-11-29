@@ -3,6 +3,7 @@ package dev.toka.land.protection;
 import cn.nukkit.block.*;
 import cn.nukkit.item.*;
 import cn.nukkit.math.BlockFace;
+import dev.toka.land.model.UseFeature;
 
 /**
  * What someone who may not build can still do in a facility in USE mode: plant and harvest, and use things without
@@ -37,14 +38,16 @@ final class UseRules {
         return false;
     }
 
-    /** Right clicks that would change the building or what decorates it. */
-    static boolean changesBuilding(Block target, Item item) {
-        if (target instanceof BlockItemFrame || target instanceof BlockFlowerPot || target instanceof BlockCake) return true;
-        if (item == null) return false;
-        if (item.isAxe() || item.isShovel() || item instanceof ItemBucket || item instanceof ItemSpawnEgg) return true;
-        int id = item.getId();
-        if (id == Item.FLINT_AND_STEEL || id == Item.FIRE_CHARGE || id == Item.HONEYCOMB) return true;
-        return target.getName().contains("Sign")
-                && (item instanceof ItemDye || item.getName().contains("Ink Sac"));
+    /** The switch a right click needs: what it would do to the block, or else what kind of block is used. */
+    static UseFeature needed(Block target, Item item, boolean container) {
+        if (target instanceof BlockItemFrame || target instanceof BlockFlowerPot || target instanceof BlockCake) return UseFeature.DECOR;
+        if (item != null) {
+            int id = item.getId();
+            if (target.getName().contains("Sign") && (item instanceof ItemDye || item.getName().contains("Ink Sac"))) return UseFeature.DECOR;
+            if (item instanceof ItemBucket || item instanceof ItemSpawnEgg || id == Item.FLINT_AND_STEEL || id == Item.FIRE_CHARGE) return UseFeature.LIQUID;
+            if (item.isAxe() || item.isShovel() || id == Item.HONEYCOMB) return UseFeature.TOOLS;
+            if (item.isHoe()) return UseFeature.PLANT;
+        }
+        return container ? UseFeature.CONTAINERS : UseFeature.INTERACT;
     }
 }

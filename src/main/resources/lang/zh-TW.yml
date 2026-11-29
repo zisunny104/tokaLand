@@ -114,6 +114,24 @@ window:
   teleport: "領地傳送"
   teleportFailed: "§c現在無法傳送。"
 facility:
+  window:
+    title: "設施設定：${0}"
+    mode: "模式"
+    saved: "§a設施設定已儲存。"
+    failed: "§c設施設定沒有儲存（可能已上鎖或資料有變動）。"
+    modes:
+      PRIVATE: "私有：只有管理員與授權者"
+      OPEN: "開放：任何人都能建造"
+      PROTECT: "保護：管理員與外部系統"
+      USE: "使用：可使用，依下列開關"
+    features:
+      CONTAINERS: "開箱子與熔爐"
+      INTERACT: "門、按鈕、工作台等"
+      PLANT: "種植與鋤地"
+      HARVEST: "收成"
+      TOOLS: "斧頭、鏟子、蜂巢片"
+      LIQUID: "水桶、打火、生怪蛋"
+      DECOR: "展示框、花盆、盔甲架、告示牌"
   created: "§a[設施] 已建立 ${0}（${1}）。"
   extended: "§a[設施] 已為 ${0} 追加選區。"
   unknownType: "§e[設施] 類型不存在，可用：${0}"
@@ -198,6 +216,7 @@ help:
   facList: "§e/fac list [頁] §7- §b列出設施"
   facDel: "§e/fac del [名稱] [confirm] §7- §b刪除（永久、不退款）；名稱省略時為腳下的設施"
   facType: "§e/fac type [名稱] <類型> §7- §b改類型，範圍不變"
+  facMenu: "§e/fac menu [名稱] §7- §b開視窗設定模式與 use 模式的各項開關"
   facMode: "§e/fac mode [名稱] <open|protect|private|use> §7- §b設定誰能建造；use 可使用與耕種、不能改建築"
   facLock: "§e/fac lock [名稱] [on|off] §7- §b鎖定；鎖定中只能解鎖"
 grant:

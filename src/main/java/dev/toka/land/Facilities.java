@@ -119,6 +119,12 @@ public final class Facilities {
         return lands.edit(claim, ClaimEdits.policy(claim, new AccessPolicy(mode, false)));
     }
 
+    /** The mode and the USE mode switches in one change, for the window. */
+    public CompletableFuture<String> settings(Player player, String idOrName, AccessPolicy.Mode mode, java.util.List<String> useFeatures) {
+        LandClaim claim = editable(player, idOrName);
+        return lands.edit(claim, ClaimEdits.settings(claim, new AccessPolicy(mode, false), useFeatures));
+    }
+
     public CompletableFuture<String> lock(Player player, String idOrName, boolean locked) {
         requireAdmin(player);
         LandClaim claim = find(idOrName);
