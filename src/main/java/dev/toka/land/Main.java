@@ -313,6 +313,27 @@ public final class Main extends PluginBase {
         return rows.toString();
     }
 
+    /**
+     * The claims that reach into a chunk (at any height) as a JSON array of {id, name, kind}, "[]" when there are none, or null
+     * when Land is not ready. Safe from any thread.
+     */
+    public static String claimsInChunkJson(String world, int chunkX, int chunkZ) {
+        Main main = instance;
+        if (main == null || !main.isReady()) return null;
+        int minX = chunkX << 4, minZ = chunkZ << 4, maxX = minX + 15, maxZ = minZ + 15;
+        JsonArray rows = new JsonArray();
+        for (var claim : main.index().all()) {
+            if (claim.selections().stream().noneMatch(part -> part.world().equals(world)
+                    && part.minX() <= maxX && part.maxX() >= minX && part.minZ() <= maxZ && part.maxZ() >= minZ)) continue;
+            JsonObject row = new JsonObject();
+            row.addProperty("id", claim.id().toString());
+            row.addProperty("name", claim.name());
+            row.addProperty("kind", claim.kind().name());
+            rows.add(row);
+        }
+        return rows.toString();
+    }
+
     /** Whether the player owns at least one claim; false while Land is not ready. Thread-safe. */
     public static boolean ownsAnyClaim(UUID player) {
         Main main = instance;
