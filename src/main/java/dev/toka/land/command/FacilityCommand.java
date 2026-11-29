@@ -29,6 +29,10 @@ public final class FacilityCommand extends Command {
         parameters.put("action", new CommandParameter[]{
                 CommandParameter.newEnum("action", new CommandEnum("TokaFacAction", actions.toArray(String[]::new))),
                 CommandParameter.newType("arguments", true, CommandParamType.RAWTEXT)});
+        var mode = CommandParameter.newEnum("action", new CommandEnum("TokaFacMode", new String[]{"mode"}));
+        var modes = CommandParameter.newEnum("mode", new CommandEnum("TokaFacModes", new String[]{"open", "protect", "private", "use"}));
+        parameters.put("mode", new CommandParameter[]{mode, modes});
+        parameters.put("mode-named", new CommandParameter[]{mode, CommandParameter.newType("name", CommandParamType.STRING), modes});
         parameters.put("select-coordinates", SelectionCommand.parameters("TokaFac"));
         parameters.put("expand-coordinates", SelectionCommand.expandParameters("TokaFac"));
         setCommandParameters(parameters);
