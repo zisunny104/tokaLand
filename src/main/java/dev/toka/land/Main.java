@@ -234,6 +234,12 @@ public final class Main extends PluginBase {
     private dev.toka.land.form.FacilityWindow facilityWindow;
     public dev.toka.land.form.FacilityWindow facilityWindow() { return facilityWindow; }
 
+    /** Whether the player is the owner of the claim, counting an owner inherited from the claim around it. */
+    public static boolean ownsClaim(java.util.UUID player, String claimId) {
+        if (!ownsLand()) return false;
+        return dev.toka.land.model.ClaimAccess.effectiveOwner(instance().index(), java.util.UUID.fromString(claimId)).filter(player::equals).isPresent();
+    }
+
     public static String queryProtectionJson(Player player, String world, int x, int y, int z, String action) {
         Main main = instance;
         if (main == null || !ownsLand()) return ProtectionQueries.notActive();

@@ -70,6 +70,7 @@ window:
   searchHint: "留空顯示全部"
   leaseMenu: "租賃"
   rented: "承租"
+  fly: "切換飛行（站在領地內）"
   showBounds: "顯示範圍"
   # ${0}=領地名稱
   boundsShown: "§b[領地] 已顯示「${0}」的範圍。"

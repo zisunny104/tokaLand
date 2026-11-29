@@ -70,6 +70,7 @@ window:
   searchHint: "Leave empty to show all"
   leaseMenu: "Leases"
   rented: "rented"
+  fly: "Switch flight (stand in it)"
   showBounds: "Show bounds"
   # ${0}=claim name
   boundsShown: "§b[Land] Showing the bounds of ${0}."
