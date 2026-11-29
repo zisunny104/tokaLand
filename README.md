@@ -1,0 +1,32 @@
+# tokaLand
+
+領地與設施插件：玩家圈地、分享、出租與拍賣，管理員建立道路、鐵路等公共設施範圍。
+
+## 主要功能
+
+- **領地**：用選區工具（預設木鋤）選兩點後 `/land set <名稱>` 購買；成員與訪客分享、轉讓、傳送點。
+- **下級領地與租賃**：在自己的領地內切出一塊出租，細節見 [docs/LEASING.md](docs/LEASING.md)；成員見 [docs/MEMBERS.md](docs/MEMBERS.md)。
+- **拍賣**：空置的下級領地可拍賣，得標價是第一期租金。
+- **設施**：`/fac` 建立公共範圍，模式有 `open`、`protect`、`private`、`use`。`use` 模式下大家可使用與耕種，但不能改建築，各項開關在 `/fac menu` 設定。
+
+## 常用指令
+
+| 指令 | 說明 | 權限 |
+| --- | --- | --- |
+| `/land menu` | 開啟領地視窗 | `tokaland.use` |
+| `/land info`、`/land show`、`/land list` | 查看領地與範圍 | `tokaland.use` |
+| `/land sub`、`/land lease`、`/land auction` | 下級領地、租賃、拍賣 | `tokaland.use` |
+| `/fac set <類型> [名稱]`、`/fac menu`、`/fac mode` | 建立與設定設施 | `tokaland.admin` |
+
+完整指令用 `/land help`、`/fac help` 查看。領地內飛行由 tokaProtect 提供，擁有者可在領地視窗切換。
+
+## 設定 config.yml
+
+- `ownership.active`：`false` 為待命，只能檢視；確認沒有其他領地管理者後才改為 `true`。
+- `protection.*`：液體、生長、生物、雷擊與爆炸的防護。
+- `facility.types`：設施類型與上下延伸格數。
+- `lease.*`：租期、寬限天數與拍賣。
+
+## 相依
+
+tokaEconomy（付款）；BoundingBoxAPI、tokaDisplay、tokaProfiles、tokaWorlds 為選用。建置：`build.ps1`。

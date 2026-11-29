@@ -9,7 +9,6 @@ import dev.toka.land.model.LandClaim;
 import dev.toka.land.model.ClaimEdits;
 import dev.toka.land.model.ClaimTargets;
 import dev.toka.land.model.AccessSubject;
-import dev.toka.land.model.AccessPolicy;
 import dev.toka.land.model.ClaimAccess;
 import dev.toka.land.model.ClaimKind;
 import dev.toka.land.model.MemberLevel;
