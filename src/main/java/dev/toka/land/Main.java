@@ -287,6 +287,29 @@ public final class Main extends PluginBase {
         return main.dataset.renameWorld(from, to);
     }
 
+    private static Main primary() {
+        Main main = instance;
+        if (main == null || !main.isReady()) throw new IllegalStateException("Land unavailable");
+        main.requirePrimaryThread();
+        return main;
+    }
+
+    /** For tokaWorlds regeneration: the claims with these ids and all their sub-claims, as the dataset stores them. */
+    public static String exportClaimsJson(java.util.List<String> ids) {
+        return DatasetAPI.json(primary().dataset.withChildren(ids));
+    }
+
+    /** Removes those claims and sub-claims; export them first to be able to restore. Completes with the number removed. */
+    public static CompletableFuture<Integer> removeClaims(java.util.List<String> ids) {
+        Main main = primary();
+        return main.dataset.remove(main.dataset.withChildren(ids), id -> main.leases != null && main.leases.leaseOf(id) != null);
+    }
+
+    /** Puts claims from {@link #exportClaimsJson} back. Completes with the number restored. */
+    public static CompletableFuture<Integer> restoreClaims(String claimsJson) {
+        return primary().dataset.restore(claimsJson);
+    }
+
     /** Number of claims in a world, so tokaWorlds can report what a rename will change. */
     public static int countClaimsInWorld(String world) {
         Main main = instance;

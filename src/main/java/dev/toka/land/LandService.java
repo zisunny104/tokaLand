@@ -157,6 +157,21 @@ public final class LandService implements AutoCloseable {
             catch(Exception failure){healthy=false;throw new CompletionException(failure);}
         },writer);
     }
+    /** Puts removed claims back in one commit; refused when an id or name is taken again. */
+    public CompletableFuture<Integer> restoreAll(List<LandClaim> claims){
+        List<LandClaim> back=List.copyOf(claims);
+        return CompletableFuture.supplyAsync(()->{
+            ensureHealthy();
+            var all=new ArrayList<>(snapshot.index().all());
+            for(LandClaim claim:back){
+                if(all.stream().anyMatch(c->c.id().equals(claim.id())||c.name().equals(claim.name())))throw new ClaimConflict("NAME_CONFLICT");
+                all.add(claim);
+            }
+            new LandIndex(all);
+            try{snapshot=repository.replace(snapshot.revision(),all);return back.size();}
+            catch(Exception failure){healthy=false;throw new CompletionException(failure);}
+        },writer);
+    }
     @Override public void close()throws IOException{
         writer.shutdown();try{if(!writer.awaitTermination(10,TimeUnit.SECONDS))throw new IOException("Land writes did not finish; store must remain locked until process stops");}
         catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException(e);}
