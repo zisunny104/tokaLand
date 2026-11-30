@@ -11,6 +11,7 @@ import dev.toka.land.model.*;
 import dev.toka.land.protection.SelectionToolListener;
 import dev.toka.land.purchase.EconomyLedger;
 import dev.toka.land.purchase.LandPricing;
+import dev.toka.land.purchase.OwedRefunds;
 import dev.toka.land.purchase.PurchaseCoordinator;
 import dev.toka.land.purchase.SaleCoordinator;
 import dev.toka.storage.DocumentStore;
@@ -28,6 +29,8 @@ public final class Trading implements Listener, AutoCloseable {
     private final Main plugin;
     private final PurchaseCoordinator purchases;
     private final SaleCoordinator sales;
+    private final OwedRefunds owed;
+    private final Map<String, UUID> accounts = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile LandPricing pricing;
     private volatile EconomyLedger ledger;
     private Plugin economy;
@@ -38,6 +41,7 @@ public final class Trading implements Listener, AutoCloseable {
         reloadPricing();
         this.purchases = new PurchaseCoordinator(lands, store, () -> ledger);
         this.sales = new SaleCoordinator(lands, store, () -> ledger);
+        this.owed = new OwedRefunds(store);
     }
 
     /** Reads the price settings again; a quote in progress keeps the old object. */
@@ -171,6 +175,40 @@ public final class Trading implements Listener, AutoCloseable {
         return sales.sell(claim, recipient, pricing.currency(), amount, amount > 0 ? source : null);
     }
 
+    /** An administrator's deletion: what was done, and the amount. {@code kept} means it waits for the old name's account. */
+    public record Removal(CompletableFuture<PurchaseCoordinator.Outcome> sale, long amount, boolean kept) { }
+
+    /**
+     * Deletes a claim without its owner being there. An account is refunded at once; for an old name without an account the
+     * refund is kept until tokaProfiles says who it is. The caller backs the claim up first.
+     */
+    public Removal remove(LandClaim claim, boolean refund) throws IOException {
+        Long value = claim.details().refundValue();
+        long amount = refund && value != null ? value : 0;
+        var owner = ClaimAccess.effectiveOwner(plugin.index(), claim.id());
+        String oldName = claim.legacyOwnerName();
+        if (owner.isPresent()) {
+            UUID source = amount > 0 ? claim.details().refundSource() : null;
+            return new Removal(sales.sell(claim, owner.get(), pricing.currency(), amount, source), amount, false);
+        }
+        boolean keep = amount > 0 && oldName != null && !oldName.isBlank();
+        if (keep) owed.add(claim.id(), oldName, pricing.currency(), amount);
+        // Nobody to pay now: the journal still needs a recipient.
+        return new Removal(sales.sell(claim, new UUID(0, 0), pricing.currency(), 0, null), keep ? amount : 0, keep);
+    }
+
+    /** Old names that now mean an account, as announced by tokaProfiles; kept refunds for them are paid. */
+    void accountsKnown(Map<String, UUID> resolved) {
+        resolved.forEach((name, uuid) -> accounts.put(LegacyNames.key(name), uuid));
+    }
+
+    private void payOwed() {
+        Set<UUID> gone = new HashSet<>();
+        for (var deleted : sales.deleted()) gone.add(deleted.id());
+        owed.pay(accounts, LegacyNames::key, gone::contains, ledger,
+                (claim, amount) -> plugin.texts().info("log.owedPaid", claim, amount));
+    }
+
     /** Administrator-added selections do not add refundable value to legacy claims. */
     LandClaim preserveRefundOnExpansion(LandClaim before, LandClaim expanded) {
         if (before.details().refundValue() != null) return expanded;
@@ -187,7 +225,9 @@ public final class Trading implements Listener, AutoCloseable {
     /** Called periodically: reconnects tokaEconomy after a reload and finishes interrupted transactions. */
     public void maintain() {
         connectEconomy();
-        if (!Main.ownsLand() || !recovering.compareAndSet(false, true)) return;
+        if (!Main.ownsLand()) return;
+        payOwed();
+        if (!recovering.compareAndSet(false, true)) return;
         var buying = purchases.recover();
         var selling = sales.recover();
         CompletableFuture.allOf(buying, selling).whenComplete((ignored, failure) -> {

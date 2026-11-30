@@ -205,6 +205,7 @@ help:
   note: "§8[claim] is an ID or a name; required when several claims are under your feet."
   grant: "§e/land grant <player> <name> §7- §bCreate a claim for a player from the selection, free and not refundable"
   refund: "§e/land refund <amount> [claim] §7- §bSet what deleting the claim pays back; 0 = nothing"
+  remove: '§e/land remove <claim ID> [norefund] §7- §bBack up, delete and refund a claim; a refund for an old name waits for its account'
   deleted: "§e/land deleted [page] §7- §bList deleted claims that can be restored, with their IDs"
   restore: "§e/land restore <claim ID> §7- §bPut a deleted claim back as it was; the refund is not taken back, settle it by hand"
   settle: "§e/land settle <claim ID> [percent] §7- §bFinish a stuck purchase that has not been paid, at the percent of its quote (default 100)"
@@ -226,6 +227,10 @@ refund:
   done: "§a[Land] Deleting ${0} now pays back ${1}."
 settle:
   result: "§b[Land] Purchase settlement: ${0} ${1}"
+remove:
+  done: '§a[Land] Deleted "${0}", refunded ${1}. Backup: ${2}'
+  kept: '§a[Land] Deleted "${0}"; the refund of ${1} waits for the old name''s account. Backup: ${2}'
+  failed: '§c[Land] The deletion did not finish: ${0} ${1}'
 restore:
   listHeader: "§b[Land] Deleted claims, page ${0}/${1}, ${2} in all"
   listRow: "§7${0} §f${1} §7refund ${2} ${3}"
@@ -391,6 +396,7 @@ log:
   legacyUnavailable: "§eCannot reach §atokaProfiles §elegacy names §a${0}"
   legacyFailed: "§eReplacing legacy names failed §a${0}"
   legacyReplaced: "§bClaim legacy names replaced by accounts: §a${0}"
+  owedPaid: 'Paid the kept refund of claim ${0}: ${1}'
   blastCancelled: "§bBlocked an explosion §a${0} §bclaims hit §a${1}"
   blastForceMissing: "§eCancelled an entity explosion without range data, check custom explosions"
   blastRangeMissing: "§eCancelled a block explosion without range data, protection first"

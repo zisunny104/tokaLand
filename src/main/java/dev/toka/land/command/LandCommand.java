@@ -29,13 +29,13 @@ public final class LandCommand extends Command {
             new HelpPages.Section("manage","tokaland.use",true,List.of("give","type","group","leave","tpaccess","note")),
             new HelpPages.Section("sub","tokaland.use",true,List.of("sub","leaseMenu","leaseOffer","leaseSet","leaseCancel","leaseRent","leaseRelease","leaseInfo","leaseList")),
             new HelpPages.Section("auction","tokaland.use",true,List.of("auctionMenu","auctionStart","auctionBid","auctionCancel","auctionList","auctionInfo")),
-            new HelpPages.Section("admin","tokaland.admin",true,List.of("grant","refund","reset","expand","clear","deleted","restore","settle","reload")),
+            new HelpPages.Section("admin","tokaland.admin",true,List.of("grant","refund","reset","expand","clear","remove","deleted","restore","settle","reload")),
             new HelpPages.Section("inspect","tokaland.inspect",true,List.of("status","adminList","adminInfo"))),(sender,key,args)->plugin.texts().text(sender,key,args));
         setPermission("tokaland.use;tokaland.inspect");
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map would leave enum references dangling.
         var rebuiltParams = new java.util.HashMap<String, cn.nukkit.command.data.CommandParameter[]>();
         // One line in the usage list: the word, then the rest as free text. The words that follow are described by /land help.
-        rebuiltParams.put("action",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandAction",new String[]{"help","menu","info","show","list","select","set","tpl","rename","del","give","type","group","leave","tpaccess","sub","lease","auction","status","grant","refund","reset","expand","clear","deleted","restore","settle","reload"})),
+        rebuiltParams.put("action",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandAction",new String[]{"help","menu","info","show","list","select","set","tpl","rename","del","give","type","group","leave","tpaccess","sub","lease","auction","status","grant","refund","reset","expand","clear","remove","deleted","restore","settle","reload"})),
             CommandParameter.newType("arguments",true,CommandParamType.RAWTEXT)});
         // The words used most get a line of their own so that their arguments are hinted; the rest are described by /land help.
         for(String word:List.of("menu","info","show"))rebuiltParams.put(word,new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLand"+word,new String[]{word}))});
@@ -43,6 +43,7 @@ public final class LandCommand extends Command {
         rebuiltParams.put("list",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandlist",new String[]{"list"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("set",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandset",new String[]{"set"})),CommandParameter.newType("name",CommandParamType.STRING)});
         rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newType("claim",true,CommandParamType.STRING)});
+        rebuiltParams.put("remove",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newType("claimId",CommandParamType.STRING),CommandParameter.newEnum("refund",true,new CommandEnum("TokaLandNoRefund",new String[]{"norefund"}))});
         rebuiltParams.put("select-draft",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandSelectDraft",new String[]{"select"})),CommandParameter.newEnum("what",new CommandEnum("TokaLandDraft",new String[]{"vert","size"}))});
         rebuiltParams.put("select-coordinates", SelectionCommand.parameters("TokaLand"));
         rebuiltParams.put("expand-coordinates", SelectionCommand.expandParameters("TokaLand"));
@@ -79,14 +80,14 @@ public final class LandCommand extends Command {
 
         if(action.equals("expand"))return SelectionCommand.expand(plugin,sender,args,ClaimKind.PLAYER);
         if(Set.of("set","tpl","select","slt").contains(action))return purchaseCommand(sender,action,args);
-        if(Set.of("deleted","restore","settle").contains(action))return adminTool(sender,action,args);
+        if(Set.of("deleted","restore","settle","remove").contains(action))return adminTool(sender,action,args);
         if(sender instanceof Player self&&sender.hasPermission("tokaland.use")){
             if((action.equals("menu")||action.equals("gui"))&&args.length==1){plugin.window().open(self);return true;}
             if(action.equals("info")&&args.length==1)return tools.localInfo(self);
             if(action.equals("show")&&args.length==1)return tools.showHere(self);
             if(action.equals("list")&&args.length==2&&!args[1].chars().allMatch(Character::isDigit))return tools.ownerList(sender,args[1]);
             if(action.equals("list")&&args.length==1&&!sender.hasPermission("tokaland.inspect"))return tools.ownerList(sender,self.getName());
-            if(Set.of("reset","clear","grant","refund","deleted","restore","settle").contains(action))return adminTool(self,action,args);
+            if(Set.of("reset","clear","grant","refund").contains(action))return adminTool(self,action,args);
         }
         if(!sender.hasPermission("tokaland.inspect")){send(sender,"command.denied");return true;}
         if(action.equals("status")&&args.length==1){send(sender,"command.status",Main.ownsLand()?"ACTIVE":"STANDBY",plugin.allClaims().size());return true;}
@@ -149,7 +150,7 @@ public final class LandCommand extends Command {
         send(sender,"command.usage");return true;
     }
     private boolean adminTool(CommandSender player,String action,String[] args){
-        if(!(player instanceof Player)&&!Set.of("deleted","restore","settle").contains(action)){send(player,"command.usage");return true;}
+        if(!(player instanceof Player)&&!Set.of("deleted","restore","settle","remove").contains(action)){send(player,"command.usage");return true;}
         if(!player.hasPermission("tokaland.admin")){send(player,"command.denied");return true;}
         try{
             if(action.equals("clear")){
@@ -174,6 +175,10 @@ public final class LandCommand extends Command {
                     else send(player,"settle.result",result.status(),result.detail());
                 }));
                 return true;
+            }
+            if(action.equals("remove")){
+                if(args.length<2||args.length>3||args.length==3&&!args[2].equalsIgnoreCase("norefund")){send(player,"command.usage");return true;}
+                return remove(player,UUID.fromString(args[1]),args.length==2);
             }
             if(action.equals("restore")){
                 if(args.length!=2){send(player,"command.usage");return true;}
@@ -210,6 +215,27 @@ public final class LandCommand extends Command {
             send(player,"management.ambiguous");
             return true;
         }catch(RuntimeException failure){send(player,"purchase.unavailable",failure.getMessage());return true;}
+    }
+    /** Backs the claim up to a file, then deletes it for an owner who is not there. */
+    private boolean remove(CommandSender sender,UUID id,boolean refund){
+        var found=plugin.getClaim(id);
+        if(found.isEmpty()||found.get().kind()!=ClaimKind.PLAYER){send(sender,"command.notFound",id);return true;}
+        var claim=found.get();
+        if(plugin.leases().leaseOf(id)!=null){send(sender,"purchase.unavailable","LEASED");return true;}
+        if(plugin.allClaims().stream().anyMatch(c->id.equals(c.parentClaimId()))){send(sender,"purchase.unavailable","CHILD_CLAIMS_EXIST");return true;}
+        try{
+            var folder=plugin.getDataFolder().toPath().resolve("removed");
+            java.nio.file.Files.createDirectories(folder);
+            var backup=folder.resolve(id+"-"+System.currentTimeMillis()+".json");
+            java.nio.file.Files.writeString(backup,Main.exportClaimsJson(List.of(id.toString())));
+            var removal=plugin.trading().remove(claim,refund);
+            removal.sale().whenComplete((result,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
+                if(error!=null)send(sender,"purchase.unavailable",rootMessage(error));
+                else if(!result.status().equals("COMPLETED"))send(sender,"remove.failed",result.status(),result.detail());
+                else send(sender,removal.kept()?"remove.kept":"remove.done",claim.name(),removal.amount(),backup.getFileName());
+            }));
+        }catch(java.io.IOException failure){send(sender,"purchase.unavailable",failure.getClass().getSimpleName());}
+        return true;
     }
     private static String rootMessage(Throwable error){
         Throwable root=error;while(root instanceof java.util.concurrent.CompletionException&&root.getCause()!=null)root=root.getCause();

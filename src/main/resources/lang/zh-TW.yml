@@ -205,6 +205,7 @@ help:
   note: "§8[領地] 可填領地 ID 或名稱；腳下有多塊領地時必須指定。"
   grant: "§e/land grant <玩家> <名稱> §7- §b用選區直接為玩家建立領地，免費且不可退款"
   refund: "§e/land refund <金額> [領地] §7- §b設定刪除領地時的退款，0＝不可退款"
+  remove: '§e/land remove <領地ID> [norefund] §7- §b備份後刪除領地並退款；舊名稱尚無帳號時，退款保留到該帳號出現'
   deleted: "§e/land deleted [頁] §7- §b列出已刪除、可還原的領地與 ID"
   restore: "§e/land restore <領地ID> §7- §b把已刪除的領地原樣還原；退款不會自動收回，請另行處理"
   settle: "§e/land settle <領地ID> [百分比] §7- §b把卡住（尚未扣款）的購買按報價的百分比（預設 100）完成"
@@ -227,6 +228,10 @@ refund:
 settle:
   # ${0}=狀態 ${1}=原因
   result: "§b[領地] 購買結算：${0} ${1}"
+remove:
+  done: '§a[領地] 已刪除「${0}」，退款 ${1}。備份：${2}'
+  kept: '§a[領地] 已刪除「${0}」，退款 ${1} 保留到舊名稱的帳號出現。備份：${2}'
+  failed: '§c[領地] 刪除沒有完成：${0} ${1}'
 restore:
   # ${0}=頁 ${1}=總頁數 ${2}=筆數
   listHeader: "§b[領地] 已刪除的領地 第 ${0}/${1} 頁，共 ${2} 筆"
@@ -396,6 +401,7 @@ log:
   legacyUnavailable: "§e無法連上 §atokaProfiles §e舊名稱取回 §a${0}"
   legacyFailed: "§e替換舊名稱失敗 §a${0}"
   legacyReplaced: "§b領地舊名稱已換成帳號 §a${0} §b筆"
+  owedPaid: '已補發領地 ${0} 的保留退款 ${1}'
   blastCancelled: "§b已攔截爆炸 §a${0} §b命中領地 §a${1}"
   blastForceMissing: "§e已取消缺少範圍資料的實體爆炸，請檢查自訂爆炸"
   blastRangeMissing: "§e已取消缺少影響範圍的區塊爆炸，採保護優先"

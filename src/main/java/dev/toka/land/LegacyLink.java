@@ -58,7 +58,10 @@ final class LegacyLink implements Listener {
         }
     }
 
-    private void replace(Map<String, UUID> resolved) { batch.add(resolved); }
+    private void replace(Map<String, UUID> resolved) {
+        plugin.trading().accountsKnown(resolved);
+        batch.add(resolved);
+    }
 
     /** Stops listening; called when the plugin is disabled. */
     void disconnect() {
