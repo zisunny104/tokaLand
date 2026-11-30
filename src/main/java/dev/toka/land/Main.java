@@ -272,7 +272,7 @@ public final class Main extends PluginBase {
     }
 
     // API: tokaWorlds draws these on its web map
-    /** Every claim as name, kind, type, world and flat boxes [x1, z1, x2, z2]; nothing about owners. */
+    /** Every claim as name, kind, type, world and flat boxes [x1, z1, x2, z2]; with the owner's name where it is known, as the game shows it to anyone. */
     public static String mapLayerJson() {
         Main main = instance;
         var rows = new com.google.gson.JsonArray();
@@ -285,6 +285,8 @@ public final class Main extends PluginBase {
             row.addProperty("kind", claim.kind().name());
             row.addProperty("type", claim.type());
             row.addProperty("world", claim.world());
+            String owner = claim.ownerNameSnapshot() != null ? claim.ownerNameSnapshot() : claim.legacyOwnerName();
+            if (owner != null && !owner.isBlank()) row.addProperty("owner", owner);
             var boxes = new com.google.gson.JsonArray();
             for (var part : claim.selections()) {
                 var box = new com.google.gson.JsonArray();
