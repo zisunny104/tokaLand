@@ -271,6 +271,35 @@ public final class Main extends PluginBase {
         return TeleportQueries.display(main.index(), idOrName);
     }
 
+    // API: tokaWorlds draws these on its web map
+    /** Every claim as name, kind, type, world and flat boxes [x1, z1, x2, z2]; nothing about owners. */
+    public static String mapLayerJson() {
+        Main main = instance;
+        var rows = new com.google.gson.JsonArray();
+        if (main == null || !main.isReady()) return rows.toString();
+        main.requirePrimaryThread();
+        String language = main.getConfig().getString("language", "zh-TW");
+        for (var claim : main.allClaims()) {
+            var row = new com.google.gson.JsonObject();
+            row.addProperty("name", claim.displayName(language));
+            row.addProperty("kind", claim.kind().name());
+            row.addProperty("type", claim.type());
+            row.addProperty("world", claim.world());
+            var boxes = new com.google.gson.JsonArray();
+            for (var part : claim.selections()) {
+                var box = new com.google.gson.JsonArray();
+                box.add(part.minX());
+                box.add(part.minZ());
+                box.add(part.maxX());
+                box.add(part.maxZ());
+                boxes.add(box);
+            }
+            row.add("boxes", boxes);
+            rows.add(row);
+        }
+        return rows.toString();
+    }
+
     // API: other plugins register their callbacks here
     /** See {@link Providers}: callbacks and JSON keep Land model classes out of other plugins' loaders. */
     public static void registerProtectedAuthority(String providerName, BiPredicate<Player, String> callback) { available().providers.registerAuthority(providerName, callback); }
