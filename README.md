@@ -16,7 +16,8 @@
 | `/land menu` | 開啟領地視窗 | `tokaland.use` |
 | `/land info`、`/land show`、`/land list` | 查看領地與範圍 | `tokaland.use` |
 | `/land sub`、`/land lease`、`/land auction` | 下級領地、租賃、拍賣 | `tokaland.use` |
-| `/fac set <類型> [名稱]`、`/fac menu`、`/fac mode` | 建立與設定設施 | `tokaland.admin` |
+| `/fac set <類型> [名稱]`、`/fac menu` | 在遊戲內建立與設定設施 | `tokaland.admin` |
+| `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
 
 完整指令用 `/land help`、`/fac help` 查看。領地內飛行由 tokaProtect 提供，擁有者可在領地視窗切換。
 

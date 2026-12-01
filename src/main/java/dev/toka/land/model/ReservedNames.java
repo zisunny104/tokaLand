@@ -11,4 +11,12 @@ public final class ReservedNames {
     public static boolean is(String name) {
         return name == null || name.isBlank() || WORDS.contains(name.strip().replaceAll("_+$", "").toLowerCase(Locale.ROOT));
     }
+
+    /** A facility must also stay addressable by /fac: not "confirm", not "-" and not something that reads as an ID. */
+    public static boolean isForFacility(String name) {
+        if (is(name)) return true;
+        String word = name.strip();
+        return word.equalsIgnoreCase("confirm") || word.equals("-")
+                || word.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    }
 }

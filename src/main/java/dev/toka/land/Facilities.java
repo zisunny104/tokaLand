@@ -43,8 +43,7 @@ public final class Facilities {
         String kind = type.toLowerCase(Locale.ROOT);
         var part = draft.exactBounds() ? draft.geometry() : types.select(kind, draft.first().world(), draft.first().x(), draft.first().y(), draft.first().z(),
                 draft.second().x(), draft.second().y(), draft.second().z());
-        var existing = name == null ? null : plugin.allClaims().stream()
-                .filter(c -> c.kind() == ClaimKind.FACILITY && c.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+        var existing = name == null ? null : named(name);
         CompletableFuture<String> work;
         String status;
         if (existing != null) {
@@ -73,18 +72,30 @@ public final class Facilities {
         String kind = type.toLowerCase(Locale.ROOT);
         UUID id = UUID.randomUUID();
         String label = name.strip().equals("-") ? kind + "-" + id.toString().substring(0, 8) : name.strip();
-        var existing = list().stream().filter(c -> c.name().equalsIgnoreCase(label)).findFirst().orElse(null);
+        var existing = named(label);
         if (existing != null) {
             if (!existing.type().equals(kind)) throw new IllegalStateException("FACILITY_TYPE_MISMATCH");
             if (existing.accessPolicy().locked()) throw new IllegalStateException("CLAIM_LOCKED");
-            return lands.edit(existing, ClaimEdits.addSelection(existing, part)).thenApply(revision -> "EXTENDED");
+            return lands.edit(existing, ClaimEdits.addSelection(existing, part)).thenApply(revision -> "EXTENDED " + existing.name());
         }
-        if (label.isEmpty() || ReservedNames.is(label)) throw new IllegalArgumentException("RESERVED_NAME");
+        if (!name.strip().equals("-") && ReservedNames.isForFacility(label)) throw new IllegalArgumentException("RESERVED_NAME");
         var creator = sender instanceof Player p ? p.getUniqueId() : null;
         var claim = new LandClaim(id, label, ClaimKind.FACILITY, kind, null, null, false, false, List.of(part), List.of(),
                 new AccessPolicy(AccessPolicy.Mode.PROTECT, false), Map.of(), null, null,
                 new ClaimDetails(creator, sender.getName(), null, false));
         return lands.create(claim).thenApply(revision -> "CREATED " + label);
+    }
+
+    /** The one facility with this name or ID, or null when there is none; several of a name are never guessed between. */
+    public LandClaim named(String idOrName) {
+        if (idOrName.isBlank()) return null;
+        try {
+            return ClaimTargets.resolve(list(), idOrName.strip());
+        } catch (ClaimTargets.Ambiguous ambiguous) {
+            throw ambiguous;
+        } catch (IllegalArgumentException none) {
+            return null;
+        }
     }
 
     /** Facilities by name, for paging. */
@@ -119,13 +130,29 @@ public final class Facilities {
         return claim;
     }
 
-    public CompletableFuture<String> delete(Player player, String idOrName) {
+    public CompletableFuture<String> delete(cn.nukkit.command.CommandSender player, String idOrName) {
         return lands.delete(editable(player, idOrName));
     }
 
     public CompletableFuture<String> expand(cn.nukkit.command.CommandSender player, String idOrName, LandSelection part) {
         LandClaim claim = editable(player, idOrName);
         return lands.edit(claim, ClaimEdits.addSelection(claim, part));
+    }
+
+    /** Replaces the part at the given index (from 0) by another in the same world. */
+    public CompletableFuture<String> resize(cn.nukkit.command.CommandSender sender, String idOrName, int index, LandSelection part) {
+        LandClaim claim = editable(sender, idOrName);
+        return lands.edit(claim, ClaimEdits.replaceSelection(claim, index, part));
+    }
+
+    public CompletableFuture<String> rename(cn.nukkit.command.CommandSender sender, String idOrName, String name) {
+        LandClaim claim = editable(sender, idOrName);
+        String label = name.strip();
+        if (ReservedNames.isForFacility(label)) throw new IllegalArgumentException("RESERVED_NAME");
+        // Facility names are matched without case, so two that differ only in case would be ambiguous.
+        if (list().stream().anyMatch(c -> !c.id().equals(claim.id()) && c.name().equalsIgnoreCase(label)))
+            throw new IllegalStateException("NAME_CONFLICT");
+        return lands.edit(claim, ClaimEdits.rename(claim, label));
     }
 
     public CompletableFuture<String> retype(Player player, String idOrName, String type) {
@@ -135,7 +162,7 @@ public final class Facilities {
     }
 
     /** Sets who may build: PRIVATE (administrators only), OPEN (anyone), PROTECT (administrators and the external authority) or USE (anyone may use and farm, administrators build). */
-    public CompletableFuture<String> mode(Player player, String idOrName, AccessPolicy.Mode mode) {
+    public CompletableFuture<String> mode(cn.nukkit.command.CommandSender player, String idOrName, AccessPolicy.Mode mode) {
         LandClaim claim = editable(player, idOrName);
         return lands.edit(claim, ClaimEdits.policy(claim, new AccessPolicy(mode, false)));
     }
