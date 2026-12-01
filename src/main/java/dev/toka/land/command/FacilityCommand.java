@@ -100,7 +100,8 @@ public final class FacilityCommand extends Command {
             var part = new dev.toka.land.model.LandSelection(level.getFolderName(), v[0], v[1], v[2], v[3], v[4], v[5], false);
             String type = args[1].toLowerCase(Locale.ROOT), name = args[2];
             plugin.facilities().add(sender, type, name, part).whenComplete((status, error) -> plugin.getServer().getScheduler().scheduleTask(plugin, () -> {
-                if (error == null) send(sender, status.equals("CREATED") ? "facility.created" : "facility.extended", name, type);
+                if (error == null) send(sender, status.startsWith("CREATED ") ? "facility.created" : "facility.extended",
+                        status.startsWith("CREATED ") ? status.substring(8) : name, type);
                 else {
                     Throwable cause = error;
                     while (cause instanceof java.util.concurrent.CompletionException && cause.getCause() != null) cause = cause.getCause();

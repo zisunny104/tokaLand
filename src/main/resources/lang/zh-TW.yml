@@ -159,7 +159,7 @@ ui:
 help:
   expand: "/land expand <x1 y1 z1> <x2 y2 z2> [名稱或 ID] [世界] - 追加選區"
   facExpand: "/fac expand <x1 y1 z1> <x2 y2 z2> [名稱或 ID] [世界] - 追加選區"
-  facAdd: "/fac add <類型> <名稱> <x1 y1 z1> <x2 y2 z2> <世界> - 依座標建立或追加（可用主控台）"
+  facAdd: "/fac add <類型> <名稱或 -> <x1 y1 z1> <x2 y2 z2> <世界> - 依座標建立或追加（可用主控台）"
   facShow: "/fac show [名稱或 ID] - 顯示設施範圍"
   facInfo: "/fac info [名稱或 ID] - 查看設施資訊"
   facSelect: "/fac select <x1 y1 z1> <x2 y2 z2> - 設定選區"

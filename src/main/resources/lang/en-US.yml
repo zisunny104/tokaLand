@@ -159,7 +159,7 @@ ui:
 help:
   expand: "/land expand <x1 y1 z1> <x2 y2 z2> [name or ID] [world] - Add a selection"
   facExpand: "/fac expand <x1 y1 z1> <x2 y2 z2> [name or ID] [world] - Add a selection"
-  facAdd: "/fac add <type> <name> <x1 y1 z1> <x2 y2 z2> <world> - Create or extend from coordinates (console too)"
+  facAdd: "/fac add <type> <name or -> <x1 y1 z1> <x2 y2 z2> <world> - Create or extend from coordinates (console too)"
   facShow: "/fac show [name or ID] - Show facility bounds"
   facInfo: "/fac info [name or ID] - Inspect a facility"
   facSelect: "/fac select <x1 y1 z1> <x2 y2 z2> - Set selection"
