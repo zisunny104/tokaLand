@@ -66,6 +66,25 @@ public final class Facilities {
         return work.thenApply(revision -> { tool.forget(player.getUniqueId(), draft); return status; });
     }
 
+    /** Console or administrator: creates the named facility from exact coordinates, or adds a part to it. */
+    public CompletableFuture<String> add(cn.nukkit.command.CommandSender sender, String type, String name, LandSelection part) {
+        requireAdmin(sender);
+        if (!types.has(type)) throw new IllegalArgumentException("UNKNOWN_FACILITY_TYPE");
+        String kind = type.toLowerCase(Locale.ROOT), label = name.strip();
+        var existing = list().stream().filter(c -> c.name().equalsIgnoreCase(label)).findFirst().orElse(null);
+        if (existing != null) {
+            if (!existing.type().equals(kind)) throw new IllegalStateException("FACILITY_TYPE_MISMATCH");
+            if (existing.accessPolicy().locked()) throw new IllegalStateException("CLAIM_LOCKED");
+            return lands.edit(existing, ClaimEdits.addSelection(existing, part)).thenApply(revision -> "EXTENDED");
+        }
+        if (label.isEmpty() || ReservedNames.is(label)) throw new IllegalArgumentException("RESERVED_NAME");
+        var creator = sender instanceof Player p ? p.getUniqueId() : null;
+        var claim = new LandClaim(UUID.randomUUID(), label, ClaimKind.FACILITY, kind, null, null, false, false, List.of(part), List.of(),
+                new AccessPolicy(AccessPolicy.Mode.PROTECT, false), Map.of(), null, null,
+                new ClaimDetails(creator, sender.getName(), null, false));
+        return lands.create(claim).thenApply(revision -> "CREATED");
+    }
+
     /** Facilities by name, for paging. */
     public List<LandClaim> list() {
         return plugin.allClaims().stream().filter(c -> c.kind() == ClaimKind.FACILITY)

@@ -21,7 +21,7 @@ public final class FacilityCommand extends Command {
         this.plugin = plugin;
         setPermission("tokaland.admin");
         help = new HelpPages("fac", List.of(new HelpPages.Section("facility", "tokaland.admin", false,
-                List.of("facCreate", "facList", "facShow", "facInfo", "facSelect", "facExpand", "facDel", "facType", "facMode", "facMenu", "facLock"))),
+                List.of("facCreate", "facList", "facShow", "facInfo", "facSelect", "facExpand", "facAdd", "facDel", "facType", "facMode", "facMenu", "facLock"))),
                 (sender, key, args) -> plugin.texts().text(sender, key, args));
         Map<String, CommandParameter[]> parameters = new HashMap<>();
         Set<String> actions = new TreeSet<>(FacilityTypes.SUBCOMMANDS);
@@ -35,10 +35,18 @@ public final class FacilityCommand extends Command {
         parameters.put("mode-named", new CommandParameter[]{mode, CommandParameter.newType("name", CommandParamType.STRING), modes});
         parameters.put("select-coordinates", SelectionCommand.parameters("TokaFac"));
         parameters.put("expand-coordinates", SelectionCommand.expandParameters("TokaFac"));
+        parameters.put("add", new CommandParameter[]{
+                CommandParameter.newEnum("action", new CommandEnum("TokaFacAdd", new String[]{"add"})),
+                CommandParameter.newEnum("type", new CommandEnum("TokaFacTypes", plugin.facilities().types().names().toArray(String[]::new))),
+                CommandParameter.newType("name", CommandParamType.STRING),
+                CommandParameter.newType("A", CommandParamType.BLOCK_POSITION),
+                CommandParameter.newType("B", CommandParamType.BLOCK_POSITION),
+                CommandParameter.newType("world", CommandParamType.STRING)});
         setCommandParameters(parameters);
     }
 
     @Override public boolean execute(CommandSender sender, String label, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("add")) return add(sender, args);
         if (args.length > 0 && args[0].equalsIgnoreCase("expand")) return SelectionCommand.expand(plugin, sender, args, ClaimKind.FACILITY);
         if (!(sender instanceof Player player) || !sender.hasPermission("tokaland.admin")) {
             send(sender, "command.denied");
@@ -76,6 +84,37 @@ public final class FacilityCommand extends Command {
         }catch(IllegalStateException failure){send(sender,"purchase.unavailable",failure.getMessage());}
         return true;
     }
+    /** /fac add <type> <name> <x1 y1 z1> <x2 y2 z2> <world>; works from the console. */
+    private boolean add(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("tokaland.admin")) { send(sender, "command.denied"); return true; }
+        if (args.length != 10) { send(sender, "help.facAdd"); return true; }
+        try {
+            var level = plugin.getServer().getLevelByName(args[9]);
+            if (level == null) { send(sender, "select.worldUnavailable", args[9]); return true; }
+            int[] v = new int[6];
+            for (int i = 0; i < 6; i++) v[i] = Integer.parseInt(args[i + 3]);
+            if (Math.min(v[1], v[4]) < level.getMinBlockY() || Math.max(v[1], v[4]) > level.getMaxBlockY()) {
+                send(sender, "select.outsideHeight", level.getMinBlockY(), level.getMaxBlockY());
+                return true;
+            }
+            var part = new dev.toka.land.model.LandSelection(level.getFolderName(), v[0], v[1], v[2], v[3], v[4], v[5], false);
+            String type = args[1].toLowerCase(Locale.ROOT), name = args[2];
+            plugin.facilities().add(sender, type, name, part).whenComplete((status, error) -> plugin.getServer().getScheduler().scheduleTask(plugin, () -> {
+                if (error == null) send(sender, status.equals("CREATED") ? "facility.created" : "facility.extended", name, type);
+                else {
+                    Throwable cause = error;
+                    while (cause instanceof java.util.concurrent.CompletionException && cause.getCause() != null) cause = cause.getCause();
+                    send(sender, "purchase.unavailable", cause.getMessage());
+                }
+            }));
+        } catch (NumberFormatException invalid) {
+            send(sender, "help.facAdd");
+        } catch (IllegalArgumentException | IllegalStateException failure) {
+            send(sender, "purchase.unavailable", failure.getMessage());
+        }
+        return true;
+    }
+
     private boolean facilityMaintenance(Player player,String[] args){
         var facilities=plugin.facilities();
         try{
