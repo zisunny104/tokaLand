@@ -289,7 +289,7 @@ public final class FacilityCommand extends Command {
             } else if (args.length == 2) claims = List.of(ClaimTargets.resolve(plugin.facilities().list(), given(args[1])));
             else if (args.length == 1 && sender instanceof Player player) claims = at(player);
             else { send(sender, "help.facInfo"); return true; }
-            if (claims.isEmpty()) { send(sender, "tools.noneHere"); return true; }
+            if (claims.isEmpty()) { send(sender, args.length == 5 ? "facility.noneAt" : "tools.noneHere"); return true; }
             String language = plugin.texts().language(sender);
             for (var claim : claims) {
                 sender.sendMessage(plugin.texts().claimInfo(claim, language));

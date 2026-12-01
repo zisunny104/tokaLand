@@ -135,6 +135,7 @@ facility:
       DECOR: "Frames, pots, armour stands, signs"
   created: "§a[Facility] Created ${0} (${1})."
   extended: "§a[Facility] Added a part to ${0}."
+  noneAt: "§e[Facility] No facility at these coordinates."
   playerOnly: "§e[Facility] This command works in game only."
   ambiguous: "§e[Facility] Several facilities have this name; use the ID:"
   resized: "§a[Facility] Updated part ${1} of ${0}."

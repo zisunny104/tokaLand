@@ -135,6 +135,7 @@ facility:
       DECOR: "展示框、花盆、盔甲架、告示牌"
   created: "§a[設施] 已建立 ${0}（${1}）。"
   extended: "§a[設施] 已為 ${0} 追加選區。"
+  noneAt: "§e[設施] 該座標沒有設施。"
   playerOnly: "§e[設施] 此指令只能在遊戲內使用。"
   ambiguous: "§e[設施] 有多個同名設施，請改用 ID："
   resized: "§a[設施] 已更新 ${0} 的第 ${1} 個選區。"
