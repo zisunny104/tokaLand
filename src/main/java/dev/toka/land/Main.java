@@ -378,6 +378,23 @@ public final class Main extends PluginBase {
         return rows.toString();
     }
 
+    /** Whether any claim covers the point; null when Land is not ready. Same thread rules as {@link #claimsAtJson}, without the JSON. */
+    public static Boolean claimedAt(String world, int x, int y, int z) {
+        Main main = instance;
+        if (main == null || !main.isReady()) return null;
+        return !main.index().findAllAt(world, x, y, z).isEmpty();
+    }
+
+    /** The claims at a point as {id, kind, type} rows, empty when there are none, or null when Land is not ready. Safe from any thread. */
+    public static String[][] claimRowsAt(String world, int x, int y, int z) {
+        Main main = instance;
+        if (main == null || !main.isReady()) return null;
+        var hits = main.index().findAllAt(world, x, y, z);
+        String[][] rows = new String[hits.size()][];
+        for (int i = 0; i < rows.length; i++) rows[i] = new String[]{hits.get(i).id().toString(), hits.get(i).kind().name(), hits.get(i).type()};
+        return rows;
+    }
+
     /**
      * The claims that reach into a chunk (at any height) as a JSON array of {id, name, kind}, "[]" when there are none, or null
      * when Land is not ready. Safe from any thread.

@@ -6,12 +6,59 @@ import java.util.*;
 public final class LandIndex {
     private static final long MAX_INDEX_CELLS_PER_SELECTION = 4096;
     private final Map<UUID, LandClaim> claims;
-    private final Map<String, Map<Cell, Set<UUID>>> cells = new HashMap<>();
-    private final Map<String, Set<UUID>> broadClaims = new HashMap<>();
+    private final Map<String, Grid> grids = new HashMap<>();
     private volatile Map<UUID, List<LandClaim>> byOwner;
     private volatile Map<UUID, List<LandClaim>> byMember;
 
-    private record Cell(int x, int z) { }
+    private static final LandClaim[] NONE = new LandClaim[0];
+    /** The claims in a sort order that is by ID text, the order every answer has always had. */
+    private static final Comparator<LandClaim> BY_ID_TEXT = Comparator.comparing(claim -> claim.id().toString());
+
+    /**
+     * One world's 16x16 columns: a long-keyed open-addressing table whose values are arrays already sorted by ID text, so a point
+     * lookup allocates nothing but the answer. Claims too large to cut into columns wait in {@code broad} and are always tried.
+     */
+    private static final class Grid {
+        long[] keys = new long[16];
+        LandClaim[][] values = new LandClaim[16][];
+        int size;
+        LandClaim[] broad = NONE;
+
+        static long key(int cellX, int cellZ) { return ((long) cellX << 32) ^ (cellZ & 0xffffffffL); }
+
+        private static int slot(long key, int mask) {
+            long h = key * 0x9E3779B97F4A7C15L;
+            return (int) (h ^ (h >>> 32)) & mask;
+        }
+
+        LandClaim[] get(long key) {
+            int mask = keys.length - 1;
+            for (int i = slot(key, mask); ; i = (i + 1) & mask) {
+                LandClaim[] found = values[i];
+                if (found == null) return null;
+                if (keys[i] == key) return found;
+            }
+        }
+
+        void put(long key, LandClaim[] value) {
+            if ((size + 1) * 2 > keys.length) grow();
+            int mask = keys.length - 1;
+            int i = slot(key, mask);
+            while (values[i] != null) i = (i + 1) & mask;
+            keys[i] = key;
+            values[i] = value;
+            size++;
+        }
+
+        private void grow() {
+            long[] oldKeys = keys;
+            LandClaim[][] oldValues = values;
+            keys = new long[oldKeys.length * 2];
+            values = new LandClaim[oldKeys.length * 2][];
+            size = 0;
+            for (int i = 0; i < oldKeys.length; i++) if (oldValues[i] != null) put(oldKeys[i], oldValues[i]);
+        }
+    }
 
     public LandIndex(Collection<LandClaim> claims) {
         Map<UUID, LandClaim> indexed = new HashMap<>();
@@ -29,13 +76,30 @@ public final class LandIndex {
     }
 
     public List<LandClaim> findAllAt(String world, int x, int y, int z) {
-        Set<UUID> candidates = new HashSet<>(broadClaims.getOrDefault(world, Set.of()));
-        candidates.addAll(cells.getOrDefault(world, Map.of())
-                .getOrDefault(new Cell(Math.floorDiv(x, 16), Math.floorDiv(z, 16)), Set.of()));
-        return candidates.stream().map(claims::get).filter(Objects::nonNull)
-                .filter(claim -> claim.contains(world, x, y, z))
-                .sorted(Comparator.comparing(claim -> claim.id().toString()))
-                .toList();
+        Grid grid = grids.get(world);
+        if (grid == null) return List.of();
+        LandClaim[] column = grid.get(Grid.key(x >> 4, z >> 4));
+        LandClaim[] broad = grid.broad;
+        if (broad.length == 0) {
+            if (column == null) return List.of();
+            LandClaim first = null;
+            ArrayList<LandClaim> hits = null;
+            for (LandClaim claim : column) {
+                if (!claim.contains(world, x, y, z)) continue;
+                if (first == null) first = claim;
+                else {
+                    if (hits == null) { hits = new ArrayList<>(4); hits.add(first); }
+                    hits.add(claim);
+                }
+            }
+            if (first == null) return List.of();
+            return hits == null ? List.of(first) : Collections.unmodifiableList(hits);
+        }
+        // Rare: a claim too large for columns takes part, so merge, deduplicate by identity and sort again.
+        Set<LandClaim> candidates = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (column != null) candidates.addAll(Arrays.asList(column));
+        candidates.addAll(Arrays.asList(broad));
+        return candidates.stream().filter(claim -> claim.contains(world, x, y, z)).sorted(BY_ID_TEXT).toList();
     }
 
     /** Claims whose effective owner is the player, resolved once per immutable index. */
@@ -72,19 +136,29 @@ public final class LandIndex {
     public Collection<LandClaim> all() { return claims.values(); }
 
     private void buildSpatialIndex() {
+        Map<String, Map<Long, Set<LandClaim>>> columns = new HashMap<>();
+        Map<String, Set<LandClaim>> broadClaims = new HashMap<>();
         for (LandClaim claim : claims.values()) for (LandSelection part : claim.selections()) {
             int minCellX = Math.floorDiv(part.minX(), 16), maxCellX = Math.floorDiv(part.maxX(), 16);
             int minCellZ = Math.floorDiv(part.minZ(), 16), maxCellZ = Math.floorDiv(part.maxZ(), 16);
-            long columns = (long) maxCellX - minCellX + 1;
+            long columnCount = (long) maxCellX - minCellX + 1;
             long rows = (long) maxCellZ - minCellZ + 1;
-            if (columns * rows > MAX_INDEX_CELLS_PER_SELECTION) {
-                broadClaims.computeIfAbsent(part.world(), ignored -> new HashSet<>()).add(claim.id());
+            if (columnCount * rows > MAX_INDEX_CELLS_PER_SELECTION) {
+                broadClaims.computeIfAbsent(part.world(), ignored -> Collections.newSetFromMap(new IdentityHashMap<>())).add(claim);
                 continue;
             }
-            Map<Cell, Set<UUID>> worldCells = cells.computeIfAbsent(part.world(), ignored -> new HashMap<>());
+            Map<Long, Set<LandClaim>> worldCells = columns.computeIfAbsent(part.world(), ignored -> new HashMap<>());
             for (int cellX = minCellX; cellX <= maxCellX; cellX++)
                 for (int cellZ = minCellZ; cellZ <= maxCellZ; cellZ++)
-                    worldCells.computeIfAbsent(new Cell(cellX, cellZ), ignored -> new HashSet<>()).add(claim.id());
+                    worldCells.computeIfAbsent(Grid.key(cellX, cellZ), ignored -> Collections.newSetFromMap(new IdentityHashMap<>())).add(claim);
+        }
+        Set<String> worlds = new HashSet<>(columns.keySet());
+        worlds.addAll(broadClaims.keySet());
+        for (String world : worlds) {
+            Grid grid = new Grid();
+            columns.getOrDefault(world, Map.of()).forEach((key, set) -> grid.put(key, set.stream().sorted(BY_ID_TEXT).toArray(LandClaim[]::new)));
+            grid.broad = broadClaims.getOrDefault(world, Set.of()).stream().sorted(BY_ID_TEXT).toArray(LandClaim[]::new);
+            grids.put(world, grid);
         }
     }
 

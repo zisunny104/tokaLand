@@ -70,7 +70,8 @@ public record LandClaim(UUID id, String name, ClaimKind kind, String type,
     }
 
     public boolean contains(String world, int x, int y, int z) {
-        return selections.stream().anyMatch(part -> part.contains(world, x, y, z));
+        for (int i = 0, n = selections.size(); i < n; i++) if (selections.get(i).contains(world, x, y, z)) return true;
+        return false;
     }
 
     /** Only player-owned claims are eligible for the personal top-bar hint. */

@@ -21,15 +21,27 @@ public final class ProtectionQueries {
 
     static String notActive() { return reply("UNAVAILABLE", false, "LAND_NOT_ACTIVE", List.of(), List.of()); }
 
+    /** The answer to a protection question before it is written as JSON. */
+    public record Answer(String status, boolean allowed, String reason, List<UUID> claims, List<UUID> blocking) {
+        public boolean allow() { return status.equals("ALLOW") && allowed; }
+    }
+
+    private static Answer answer(String status, boolean allowed, String reason) { return new Answer(status, allowed, reason, List.of(), List.of()); }
+
     /** Main-thread JSON reply. Anything but ALLOW must be treated as a denial. */
     public String query(Player player, String world, int x, int y, int z, String action) {
-        if (!Main.ownsLand()) return notActive();
-        if (plugin.maintenanceLocked()) return reply("DENY", false, "MAINTENANCE_LOCK", List.of(), List.of());
+        return reply(decide(player, world, x, y, z, action));
+    }
+
+    /** The same answer as {@link #query}, without the JSON round trip: for the listeners on the main thread. */
+    public Answer decide(Player player, String world, int x, int y, int z, String action) {
+        if (!Main.ownsLand()) return answer("UNAVAILABLE", false, "LAND_NOT_ACTIVE");
+        if (plugin.maintenanceLocked()) return answer("DENY", false, "MAINTENANCE_LOCK");
         if (player == null || !player.isOnline() || world == null || world.isBlank() || action == null)
-            return reply("INVALID_REQUEST", false, "INVALID_ACTOR_OR_TARGET", List.of(), List.of());
+            return answer("INVALID_REQUEST", false, "INVALID_ACTOR_OR_TARGET");
         final ClaimPermission permission;
         try { permission = ClaimPermission.valueOf(action.strip().toUpperCase(Locale.ROOT)); }
-        catch (IllegalArgumentException invalid) { return reply("INVALID_REQUEST", false, "UNKNOWN_ACTION", List.of(), List.of()); }
+        catch (IllegalArgumentException invalid) { return answer("INVALID_REQUEST", false, "UNKNOWN_ACTION"); }
         var index = plugin.index();
         var hits = index.findAllAt(world, x, y, z);
         var providers = plugin.providers();
@@ -41,9 +53,11 @@ public final class ProtectionQueries {
         String reason = result.reason();
         if (!result.allowed() && hits.stream().anyMatch(c -> result.blockingClaims().contains(c.id()) && c.accessPolicy().locked()))
             reason = "LOCK_BYPASS_AUDIT_UNAVAILABLE";
-        return reply(result.allowed() ? "ALLOW" : "DENY", result.allowed(), reason,
+        return new Answer(result.allowed() ? "ALLOW" : "DENY", result.allowed(), reason,
                 hits.stream().map(LandClaim::id).toList(), result.blockingClaims());
     }
+
+    private static String reply(Answer a) { return reply(a.status(), a.allowed(), a.reason(), a.claims(), a.blocking()); }
 
     /** A blast with no known range: cancelled whenever the server policy is to protect first. */
     public boolean cancelUnknownBlastRange() {

@@ -12,7 +12,6 @@ import cn.nukkit.event.entity.EntityDamageByEntityEvent;
 import cn.nukkit.event.player.PlayerInteractEntityEvent;
 import cn.nukkit.event.player.PlayerInteractEvent;
 import cn.nukkit.level.Position;
-import com.google.gson.JsonParser;
 import dev.toka.land.Main;
 import dev.toka.land.model.AccessPolicy;
 import dev.toka.land.model.ClaimPermission;
@@ -34,9 +33,11 @@ public final class PlayerProtectionListener implements Listener {
     public PlayerProtectionListener(Main plugin){
         this(plugin,Main::ownsLand,(player,target,action)->{
             if(target==null||target.getLevel()==null)return new Decision(false,"INVALID_TARGET");
-            var answer=JsonParser.parseString(Main.queryProtectionJson(player,target.getLevel().getFolderName(),
-                target.getFloorX(),target.getFloorY(),target.getFloorZ(),action.name())).getAsJsonObject();
-            return new Decision(answer.get("status").getAsString().equals("ALLOW")&&answer.get("allowed").getAsBoolean(),answer.get("reason").getAsString());
+            Main main=Main.instance();
+            if(main==null)return new Decision(false,"LAND_NOT_ACTIVE");
+            var answer=main.queries().decide(player,target.getLevel().getFolderName(),
+                target.getFloorX(),target.getFloorY(),target.getFloorZ(),action.name());
+            return new Decision(answer.allow(),answer.reason());
         },(player,reason)->{if(player!=null)player.sendMessage(plugin.texts().text(player,"ui.denied",reason));});
         useArea=(player,target)->featuresAt(plugin,target);
     }
