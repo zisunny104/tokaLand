@@ -51,7 +51,16 @@ public final class Main extends PluginBase {
     private volatile boolean ownership;
     private volatile boolean maintenanceLocked;
 
+    private StatusFile statusFile;
+
+    private java.util.Map<String, Object> statusFields() {
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("online", getServer().getOnlinePlayers().size());
+        return m;
+    }
+
     @Override public void onEnable() {
+        statusFile = StatusFile.start(this, this::statusFields);
         instance = this;
         saveDefaultConfig();
         playerNames = new PlayerNames(getServer());
