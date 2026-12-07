@@ -19,7 +19,7 @@
 | `/fac set <類型> [名稱]`、`/fac menu` | 在遊戲內建立與設定設施 | `tokaland.admin` |
 | `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
 
-完整指令用 `/land help`、`/fac help` 查看。領地內飛行由 tokaProtect 提供，擁有者可在領地視窗切換。
+完整指令用 `/land help`、`/fac help` 查看。領地內飛行由 tokaProtect 提供，有 `tokaprotect.fly.claim` 權限的擁有者可在領地視窗切換。
 
 ## 設定 config.yml
 

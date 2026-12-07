@@ -175,7 +175,8 @@ public final class LandWindow implements Listener {
         }
         if (mine) {
             var protect = player.getServer().getPluginManager().getPlugin("tokaProtect");
-            if (protect != null && protect.isEnabled() && player.hasPermission("tokaprotect.fly"))
+            if (protect != null && protect.isEnabled() && (player.hasPermission("tokaprotect.fly.claim")
+                    || player.hasPermission("tokaprotect.admin") || player.hasPermission("toka.identity.admin")))
                 menu.button(text(player, "window.fly"), "textures/items/feather", () -> player.getServer().dispatchCommand(player, "protect fly"));
             menu.button(text(player, "window.showBounds"), "textures/ui/world_glyph_color", () -> showBounds(player, claim));
             menu.button(text(player, "window.rename"), "textures/items/name_tag", () -> renameForm(player, claim));
