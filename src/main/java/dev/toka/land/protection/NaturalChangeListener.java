@@ -14,8 +14,7 @@ import dev.toka.land.Main;
 
 /**
  * Boundary-aware protection for non-player world changes.
- * TODO(migration): server-wide world rules (liquid, fire and piston clean-up outside claims, farmland trampling, pistons
- * moving chests) are not claim rules; they need an owner (a world-protection plugin) before the legacy manager retires.
+ * World-wide rules outside claims (liquid, fire and piston clean-up, farmland trampling) belong to tokaProtect.
  */
 public final class NaturalChangeListener implements Listener {
     private final Main plugin;
