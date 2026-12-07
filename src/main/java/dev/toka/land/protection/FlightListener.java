@@ -38,9 +38,9 @@ public final class FlightListener implements Listener {
 
     public FlightListener(Main plugin) { this.plugin = plugin; }
 
-    /** Whether the player may fly where flight is allowed. The tokaprotect node is the earlier name and still counts. */
+    /** Whether the player may fly where flight is allowed. */
     public static boolean permitted(Player player) {
-        return player.hasPermission("tokaland.fly") || player.hasPermission("tokaprotect.fly");
+        return player.hasPermission("tokaland.fly");
     }
 
     private boolean protectHandles() {

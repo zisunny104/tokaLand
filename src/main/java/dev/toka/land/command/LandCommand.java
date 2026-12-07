@@ -328,12 +328,11 @@ public final class LandCommand extends Command {
         }catch(RuntimeException failure){send(sender,"purchase.unavailable",failure.getMessage());}
         return true;
     }
-    /** The tokaprotect nodes are the earlier names and still count. */
     public static boolean flyAdmin(Player player){
-        return player.hasPermission("tokaland.admin")||player.hasPermission("tokaprotect.admin")||player.hasPermission("toka.identity.admin");
+        return player.hasPermission("tokaland.admin")||player.hasPermission("toka.identity.admin");
     }
     public static boolean mayToggleFlight(Player player){
-        return player.hasPermission("tokaland.fly.claim")||player.hasPermission("tokaprotect.fly.claim");
+        return player.hasPermission("tokaland.fly.claim");
     }
     /** tokaProtect's world and region settings can keep an owner from switching flight on. */
     private boolean lockedByProtect(String world,int x,int y,int z,UUID claim){
