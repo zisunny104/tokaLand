@@ -28,6 +28,31 @@
 - `facility.types`：設施類型與上下延伸格數。
 - `lease.*`：租期、寬限天數與拍賣。
 
-## 相依
+## 依賴
 
-tokaEconomy（付款）；BoundingBoxAPI、tokaDisplay、tokaProfiles、tokaWorlds 為選用。建置：`build.ps1`。
+### 必要
+
+| 項目 | 用途 |
+| --- | --- |
+| Nukkit | 伺服器核心 |
+
+### 選用
+
+| 項目 | 用途 |
+| --- | --- |
+| tokaDisplay | 頂端顯示所在領地 |
+| tokaEconomy | 購地、出租、拍賣的付款 |
+| tokaPortal | 從領地視窗傳送 |
+| tokaProfiles | 舊名稱領地對應玩家 |
+| tokaProtect | 領地飛行開關、PvP 規則交由它判斷 |
+| BoundingBoxAPI | 顯示選取與領地外框 |
+
+jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。
+
+Java 版本見 `pom.xml`。建置：`build.ps1`。
+
+## 授權
+
+以 [GNU General Public License v3.0](LICENSE) 授權。
+
+Copyright © zisunny104 與貢獻者。
