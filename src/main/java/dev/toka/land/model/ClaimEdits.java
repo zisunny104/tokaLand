@@ -37,6 +37,10 @@ public final class ClaimEdits {
     public static LandClaim teleportAccess(LandClaim c,TeleportAccess access){
         return copy(c,c.name(),c.type(),c.ownerId(),c.ownerNameSnapshot(),c.accessGrants(),c.details().withTeleportAccess(access));
     }
+    /** @param value the flight switch; null clears it */
+    public static LandClaim fly(LandClaim c,Boolean value){
+        return copy(c,c.name(),c.type(),c.ownerId(),c.ownerNameSnapshot(),c.accessGrants(),c.details().withFly(value));
+    }
     public static LandClaim addSelection(LandClaim c,LandSelection part){
         List<LandSelection> parts=new ArrayList<>(c.selections());parts.add(part);
         return new LandClaim(c.id(),c.name(),c.kind(),c.type(),c.ownerId(),c.parentClaimId(),c.inheritOwner(),c.inheritPermissions(),

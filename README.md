@@ -19,7 +19,17 @@
 | `/fac set <類型> [名稱]`、`/fac menu` | 在遊戲內建立與設定設施 | `tokaland.admin` |
 | `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
 
-完整指令用 `/land help`、`/fac help` 查看。領地內飛行由 tokaProtect 提供，有 `tokaprotect.fly.claim` 權限的擁有者可在領地視窗切換。
+完整指令用 `/land help`、`/fac help` 查看。
+
+## 領地飛行
+
+| 指令 | 用途 | 權限 |
+| --- | --- | --- |
+| `/land fly [on\|off]` | 開關腳下領地的飛行；領地視窗也可切換 | `tokaland.fly.claim`（預設 OP） |
+
+在開啟飛行的領地內，有 `tokaland.fly`（預設無人）的玩家可以飛行。管理員（`tokaland.admin`）可切換任何領地。
+
+同時安裝 tokaProtect 時由 tokaProtect 判斷，可再加上世界與區域設定；它停用時由 tokaLand 接手。
 
 ## 設定 config.yml
 
@@ -44,7 +54,7 @@
 | tokaEconomy | 購地、出租、拍賣的付款 |
 | tokaPortal | 從領地視窗傳送 |
 | tokaProfiles | 舊名稱領地對應玩家 |
-| tokaProtect | 領地飛行開關、PvP 規則交由它判斷 |
+| tokaProtect | 飛行與 PvP 規則交由它判斷，可加上世界與區域設定 |
 | BoundingBoxAPI | 顯示選取與領地外框 |
 
 jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。

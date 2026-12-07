@@ -59,6 +59,14 @@ public final class Management implements cn.nukkit.event.Listener {
         return lands.edit(before, after);
     }
 
+    /** The flight switch. The caller checks who asks; facilities and locked claims take it too. */
+    CompletableFuture<String> fly(LandClaim claim, Boolean value) {
+        plugin.requirePrimaryThread();
+        if (!Main.ownsLand() || plugin.maintenanceLocked()) throw new IllegalStateException("LAND_NOT_ACTIVE");
+        if (trading.hasPending(claim.id())) throw new IllegalStateException("TRANSACTION_RECOVERY_PENDING");
+        return lands.edit(claim, ClaimEdits.fly(claim, value));
+    }
+
     public CompletableFuture<String> expand(cn.nukkit.command.CommandSender player, LandClaim claim, LandSelection part) {
         requireAdmin(player);
         if (trading.hasPending(claim.id())) throw new IllegalStateException("TRANSACTION_RECOVERY_PENDING");

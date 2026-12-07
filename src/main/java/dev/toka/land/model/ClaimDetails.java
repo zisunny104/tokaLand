@@ -8,12 +8,13 @@ import java.util.*;
  * @param refundSource the account that paid for it and pays the refund; null when nothing holds the money
  * @param teleportAccess who may use the teleport point, a {@link TeleportAccess} name; null: what the claim always had (see {@link TeleportAccess#of})
  * @param useFeatures the {@link UseFeature} names switched on in USE mode; null: the defaults
+ * @param fly the claim's flight switch, see {@link ClaimFlight}; null: never set
  */
 public record ClaimDetails(UUID creatorId, String creatorName, TeleportPoint teleport, boolean publicTeleport,
-                           Long refundValue, UUID refundSource, String teleportAccess, java.util.List<String> useFeatures) {
+                           Long refundValue, UUID refundSource, String teleportAccess, java.util.List<String> useFeatures, Boolean fly) {
     public ClaimDetails(UUID creatorId, String creatorName, TeleportPoint teleport, boolean publicTeleport,
                         Long refundValue, UUID refundSource, String teleportAccess) {
-        this(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, teleportAccess, null);
+        this(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, teleportAccess, null, null);
     }
     public ClaimDetails(UUID creatorId, String creatorName, TeleportPoint teleport, boolean publicTeleport) {
         this(creatorId, creatorName, teleport, publicTeleport, null, null, null);
@@ -25,16 +26,19 @@ public record ClaimDetails(UUID creatorId, String creatorName, TeleportPoint tel
         if (refundValue != null && refundValue < 0) throw new IllegalArgumentException("refundValue must not be negative");
     }
     public ClaimDetails withRefundValue(long value) {
-        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, value, refundSource, teleportAccess, useFeatures);
+        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, value, refundSource, teleportAccess, useFeatures, fly);
     }
     public ClaimDetails withTeleport(TeleportPoint point) {
-        return new ClaimDetails(creatorId, creatorName, point, publicTeleport, refundValue, refundSource, teleportAccess, useFeatures);
+        return new ClaimDetails(creatorId, creatorName, point, publicTeleport, refundValue, refundSource, teleportAccess, useFeatures, fly);
     }
     public ClaimDetails withTeleportAccess(TeleportAccess access) {
-        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, access.name(), useFeatures);
+        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, access.name(), useFeatures, fly);
     }
     public ClaimDetails withUseFeatures(java.util.List<String> features) {
-        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, teleportAccess, java.util.List.copyOf(features));
+        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, teleportAccess, java.util.List.copyOf(features), fly);
+    }
+    public ClaimDetails withFly(Boolean value) {
+        return new ClaimDetails(creatorId, creatorName, teleport, publicTeleport, refundValue, refundSource, teleportAccess, useFeatures, value);
     }
 
     public record TeleportPoint(String world, double x, double y, double z, float yaw, float pitch) {

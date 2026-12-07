@@ -1,6 +1,6 @@
 name: tokaLand
 main: dev.toka.land.Main
-version: 0.3.37
+version: 0.3.38
 api: ["1.0.4"]
 load: POSTWORLD
 softdepend: [BoundingBoxAPI, tokaDisplay, tokaProfiles, tokaWorlds, tokaEconomy]
@@ -13,6 +13,12 @@ permissions:
     default: op
   tokaland.lock-bypass:
     description: 允許申請限時 LOCK 繞過，仍須明確啟用及確認稽核紀錄
+    default: op
+  tokaland.fly:
+    description: 在開啟飛行的位置可以飛行（生存、冒險模式）
+    default: false
+  tokaland.fly.claim:
+    description: 在自己擁有的領地開關飛行
     default: op
   tokaland.inspect:
     description: 查詢 Land 原生資料與待命狀態

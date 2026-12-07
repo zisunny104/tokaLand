@@ -37,6 +37,7 @@ public final class Main extends PluginBase {
     private dev.toka.land.lease.Leases leases;
     private dev.toka.land.lease.Auctions auctions;
     private Management management;
+    private dev.toka.land.protection.FlightListener flight;
     private Facilities facilities;
     private DatasetAPI dataset;
     private Texts texts;
@@ -124,6 +125,8 @@ public final class Main extends PluginBase {
         plugins.registerEvents(management, this);
         plugins.registerEvents(new PlayerProtectionListener(this), this);
         plugins.registerEvents(new PvpListener(this), this);
+        flight = new dev.toka.land.protection.FlightListener(this);
+        plugins.registerEvents(flight, this);
         plugins.registerEvents(new NaturalChangeListener(this), this);
         var explosions = new ExplosionProtectionListener(Main::ownsLand, queries::cancelUnknownBlastRange,
                 queries::cancelEntityExplosion, () -> getServer().getTick(), key -> texts.warn(key));
@@ -158,6 +161,7 @@ public final class Main extends PluginBase {
 
     @Override public void onDisable() {
         ready = false;
+        if (flight != null) flight.release();
         if (legacyLink != null) legacyLink.disconnect();
         try {
             closeAll();
@@ -247,6 +251,23 @@ public final class Main extends PluginBase {
     public static boolean ownsClaim(java.util.UUID player, String claimId) {
         if (!ownsLand()) return false;
         return dev.toka.land.model.ClaimAccess.effectiveOwner(instance().index(), java.util.UUID.fromString(claimId)).filter(player::equals).isPresent();
+    }
+
+    // API: tokaProtect
+    /** The claim's flight switch; null when it was never set, the claim is unknown or Land is not ready. Safe from any thread. */
+    public static Boolean claimFly(String claimId) {
+        Main main = instance;
+        if (main == null || !main.isReady()) return null;
+        return main.getClaim(java.util.UUID.fromString(claimId)).map(claim -> claim.details().fly()).orElse(null);
+    }
+
+    // API: tokaProtect
+    /** Stores the claim's flight switch, null clearing it. Server thread; the caller checks who asks. */
+    public static java.util.concurrent.CompletableFuture<String> setClaimFly(String claimId, Boolean value) {
+        Main main = instance;
+        if (main == null || !ownsLand()) throw new IllegalStateException("LAND_NOT_ACTIVE");
+        var claim = main.getClaim(java.util.UUID.fromString(claimId)).orElseThrow(() -> new IllegalStateException("CLAIM_NOT_FOUND"));
+        return main.management.fly(claim, value);
     }
 
     public static String queryProtectionJson(Player player, String world, int x, int y, int z, String action) {

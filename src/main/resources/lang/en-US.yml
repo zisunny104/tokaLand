@@ -28,6 +28,12 @@ leave:
   ownerTold: "§e[Land] ${0} left your claim ${1}."
 tpaccess:
   done: "§a[Land] The teleport point of ${0} is now open to: ${1}"
+fly:
+  "on": "§aFlight is now allowed in this claim."
+  "off": "§aFlight is now not allowed in this claim."
+  notOwner: "§cStand in a claim of your own."
+  locked: "§cAn administrator locked the flight setting here."
+  noPermission: "§eThe claim allows it, but you have no flight permission, so you still cannot fly."
 purchase:
   teleportSet: "§a[Land] Teleport point set. Use /land set <name> to purchase."
   height: "§b[Land] Ignore height: ${0}. Set the teleport point again."
@@ -209,6 +215,7 @@ help:
   group: "§e/land group <add|visitor|del|list> [player] [claim] §7- §bManage shared members; add makes a member, visitor a visitor (enter and teleport only)"
   leave: "§e/land leave <claim> §7- §bLeave a claim you are a member of"
   tpaccess: "§e/land tpaccess <claim> <owner|member|all> §7- §bWho may use the claim teleport point: owner / plus members / everyone"
+  fly: "§e/land fly [on|off] §7- §bSwitch flight in your own claim (needs tokaland.fly.claim; administrators in any claim)"
   del: "§e/land del [claim] [norefund] §7- §bDelete a claim and take its refund; add norefund if the treasury is short"
   note: "§8[claim] is an ID or a name; required when several claims are under your feet."
   grant: "§e/land grant <player> <name> §7- §bCreate a claim for a player from the selection, free and not refundable"

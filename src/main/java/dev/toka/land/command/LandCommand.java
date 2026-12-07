@@ -10,6 +10,8 @@ import dev.toka.land.model.ClaimEdits;
 import dev.toka.land.model.ClaimTargets;
 import dev.toka.land.model.AccessSubject;
 import dev.toka.land.model.ClaimAccess;
+import dev.toka.land.model.ClaimFlight;
+import dev.toka.land.protection.FlightListener;
 import dev.toka.land.model.ClaimKind;
 import dev.toka.land.model.MemberLevel;
 import dev.toka.land.model.TeleportAccess;
@@ -26,7 +28,7 @@ public final class LandCommand extends Command {
         this.tools=new ClaimTools(plugin);
         this.help=new HelpPages("land",List.of(
             new HelpPages.Section("basics","tokaland.use",false,List.of("menu","info","show","list","select","selectCoordinates","set","tpl","rename","del")),
-            new HelpPages.Section("manage","tokaland.use",true,List.of("give","type","group","leave","tpaccess","note")),
+            new HelpPages.Section("manage","tokaland.use",true,List.of("give","type","group","leave","tpaccess","fly","note")),
             new HelpPages.Section("sub","tokaland.use",true,List.of("sub","leaseMenu","leaseOffer","leaseSet","leaseCancel","leaseRent","leaseRelease","leaseInfo","leaseList")),
             new HelpPages.Section("auction","tokaland.use",true,List.of("auctionMenu","auctionStart","auctionBid","auctionCancel","auctionList","auctionInfo")),
             new HelpPages.Section("admin","tokaland.admin",true,List.of("grant","refund","reset","expand","clear","remove","deleted","restore","settle","reload")),
@@ -35,13 +37,14 @@ public final class LandCommand extends Command {
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map would leave enum references dangling.
         var rebuiltParams = new java.util.HashMap<String, cn.nukkit.command.data.CommandParameter[]>();
         // One line in the usage list: the word, then the rest as free text. The words that follow are described by /land help.
-        rebuiltParams.put("action",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandAction",new String[]{"help","menu","info","show","list","select","set","tpl","rename","del","give","type","group","leave","tpaccess","sub","lease","auction","status","grant","refund","reset","expand","clear","remove","deleted","restore","settle","reload"})),
+        rebuiltParams.put("action",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandAction",new String[]{"help","menu","info","show","list","select","set","tpl","rename","del","give","type","group","leave","tpaccess","fly","sub","lease","auction","status","grant","refund","reset","expand","clear","remove","deleted","restore","settle","reload"})),
             CommandParameter.newType("arguments",true,CommandParamType.RAWTEXT)});
         // The words used most get a line of their own so that their arguments are hinted; the rest are described by /land help.
         for(String word:List.of("menu","info","show"))rebuiltParams.put(word,new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLand"+word,new String[]{word}))});
         rebuiltParams.put("help",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandhelp",new String[]{"help"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("list",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandlist",new String[]{"list"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("set",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandset",new String[]{"set"})),CommandParameter.newType("name",CommandParamType.STRING)});
+        rebuiltParams.put("fly",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandfly",new String[]{"fly"})),CommandParameter.newEnum("value",true,new CommandEnum("TokaLandFlyValue",new String[]{"on","off"}))});
         rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newType("claim",true,CommandParamType.STRING)});
         rebuiltParams.put("remove",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newType("claimId",CommandParamType.STRING),CommandParameter.newEnum("refund",true,new CommandEnum("TokaLandNoRefund",new String[]{"norefund"}))});
         rebuiltParams.put("select-draft",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandSelectDraft",new String[]{"select"})),CommandParameter.newEnum("what",new CommandEnum("TokaLandDraft",new String[]{"vert","size"}))});
@@ -75,6 +78,7 @@ public final class LandCommand extends Command {
                 ||action.equals("tpl")&&sender instanceof Player p&&(args.length>1||!plugin.management().claimsAround(p).isEmpty()))return manage(sender,action,args);
         if(action.equals("leave"))return leave(sender,args);
         if(action.equals("tpaccess"))return tpAccess(sender,args);
+        if(action.equals("fly"))return fly(sender,args);
         if(action.equals("sub")||action.equals("lease"))return plugin.leases().command(sender,args);
         if(action.equals("auction"))return plugin.auctions().command(sender,args);
 
@@ -299,6 +303,46 @@ public final class LandCommand extends Command {
             send(sender,"management.ambiguous");for(var match:ambiguous.matches())send(sender,"management.target",match.name(),match.id());
         }catch(RuntimeException failure){send(sender,"purchase.unavailable",failure.getMessage());}
         return true;
+    }
+    /** /land fly [on|off]: the flight switch of the claims at the player's feet, their own; an administrator's any. */
+    private boolean fly(CommandSender sender,String[] args){
+        if(!(sender instanceof Player player)||!sender.hasPermission("tokaland.use")){send(sender,"command.denied");return true;}
+        boolean admin=flyAdmin(player);
+        if(!admin&&!mayToggleFlight(player)){send(sender,"command.denied");return true;}
+        String value=args.length==2?args[1].toLowerCase(Locale.ROOT):"";
+        if(args.length>2||args.length==2&&!value.equals("on")&&!value.equals("off")){send(sender,"command.usage");return true;}
+        String world=player.getLevel().getFolderName();
+        int x=player.getFloorX(),y=player.getFloorY(),z=player.getFloorZ();
+        var here=plugin.findAllAt(world,x,y,z);
+        var own=here.stream().filter(claim->admin||ClaimAccess.effectiveOwner(plugin.index(),claim.id()).filter(player.getUniqueId()::equals).isPresent()).toList();
+        if(own.isEmpty()){send(sender,"fly.notOwner");return true;}
+        boolean on=args.length==2?value.equals("on"):!ClaimFlight.allows(here);
+        if(on&&own.stream().anyMatch(claim->lockedByProtect(world,x,y,z,claim.id()))){send(sender,"fly.locked");return true;}
+        try{
+            var saved=own.stream().map(claim->Main.setClaimFly(claim.id().toString(),on)).toArray(java.util.concurrent.CompletableFuture[]::new);
+            java.util.concurrent.CompletableFuture.allOf(saved).whenComplete((done,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
+                if(error!=null){send(sender,"purchase.unavailable",rootMessage(error));return;}
+                send(sender,on?"fly.on":"fly.off");
+                if(on&&!FlightListener.permitted(player))send(sender,"fly.noPermission");
+            }));
+        }catch(RuntimeException failure){send(sender,"purchase.unavailable",failure.getMessage());}
+        return true;
+    }
+    /** The tokaprotect nodes are the earlier names and still count. */
+    public static boolean flyAdmin(Player player){
+        return player.hasPermission("tokaland.admin")||player.hasPermission("tokaprotect.admin")||player.hasPermission("toka.identity.admin");
+    }
+    public static boolean mayToggleFlight(Player player){
+        return player.hasPermission("tokaland.fly.claim")||player.hasPermission("tokaprotect.fly.claim");
+    }
+    /** tokaProtect's world and region settings can keep an owner from switching flight on. */
+    private boolean lockedByProtect(String world,int x,int y,int z,UUID claim){
+        var protect=plugin.getServer().getPluginManager().getPlugin("tokaProtect");
+        if(protect==null||!protect.isEnabled())return false;
+        try{
+            return (Boolean)Class.forName("dev.toka.protect.Main",true,protect.getClass().getClassLoader())
+                    .getMethod("claimFlightLocked",String.class,int.class,int.class,int.class,String.class).invoke(null,world,x,y,z,claim.toString());
+        }catch(ReflectiveOperationException|LinkageError older){return false;}
     }
     /** Tells an added member in chat, if online; nothing is stored for a player who is away. */
     private void tellAdded(Player adder,LandClaim claim,UUID who,MemberLevel level){
