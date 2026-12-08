@@ -44,7 +44,7 @@ public final class LandCommand extends Command {
         rebuiltParams.put("help",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandhelp",new String[]{"help"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("list",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandlist",new String[]{"list"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("set",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandset",new String[]{"set"})),CommandParameter.newType("name",CommandParamType.STRING)});
-        rebuiltParams.put("fly",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandfly",new String[]{"fly"})),CommandParameter.newEnum("value",true,new CommandEnum("TokaLandFlyValue",new String[]{"on","off"}))});
+        rebuiltParams.put("fly",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandfly",new String[]{"fly"})),CommandParameter.newEnum("value",true,new CommandEnum("TokaLandFlyValue",new String[]{"on","off"})),CommandParameter.newType("claim",true,cn.nukkit.command.data.CommandParamType.STRING)});
         rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newType("claim",true,CommandParamType.STRING)});
         rebuiltParams.put("remove",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newType("claimId",CommandParamType.STRING),CommandParameter.newEnum("refund",true,new CommandEnum("TokaLandNoRefund",new String[]{"norefund"}))});
         rebuiltParams.put("select-draft",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandSelectDraft",new String[]{"select"})),CommandParameter.newEnum("what",new CommandEnum("TokaLandDraft",new String[]{"vert","size"}))});
@@ -304,20 +304,30 @@ public final class LandCommand extends Command {
         }catch(RuntimeException failure){send(sender,"purchase.unavailable",failure.getMessage());}
         return true;
     }
-    /** /land fly [on|off]: the flight switch of the claims at the player's feet, their own; an administrator's any. */
+    /** /land fly [on|off] [claim]: the flight switch of the named claim, else of the claims at the player's feet; their own, an administrator's any. */
     private boolean fly(CommandSender sender,String[] args){
         if(!(sender instanceof Player player)||!sender.hasPermission("tokaland.use")){send(sender,"command.denied");return true;}
         boolean admin=flyAdmin(player);
         if(!admin&&!mayToggleFlight(player)){send(sender,"command.denied");return true;}
-        String value=args.length==2?args[1].toLowerCase(Locale.ROOT):"";
-        if(args.length>2||args.length==2&&!value.equals("on")&&!value.equals("off")){send(sender,"command.usage");return true;}
+        String value=args.length>1?args[1].toLowerCase(Locale.ROOT):"";
+        if(args.length>3||args.length>1&&!value.equals("on")&&!value.equals("off")){send(sender,"command.usage");return true;}
         String world=player.getLevel().getFolderName();
         int x=player.getFloorX(),y=player.getFloorY(),z=player.getFloorZ();
-        var here=plugin.findAllAt(world,x,y,z);
+        Collection<LandClaim> here;
+        if(args.length<3)here=plugin.findAllAt(world,x,y,z);
+        else try{
+            Map<UUID,LandClaim> candidates=new LinkedHashMap<>();
+            plugin.findAllAt(world,x,y,z).forEach(claim->candidates.put(claim.id(),claim));
+            plugin.index().ownedBy(player.getUniqueId()).forEach(claim->candidates.putIfAbsent(claim.id(),claim));
+            here=List.of(ClaimTargets.resolve(candidates.values(),args[2]));
+        }catch(ClaimTargets.Ambiguous ambiguous){
+            send(sender,"management.ambiguous");for(var match:ambiguous.matches())send(sender,"management.target",match.name(),match.id());return true;
+        }catch(IllegalArgumentException none){send(sender,"fly.notOwner");return true;}
         var own=here.stream().filter(claim->admin||ClaimAccess.effectiveOwner(plugin.index(),claim.id()).filter(player.getUniqueId()::equals).isPresent()).toList();
         if(own.isEmpty()){send(sender,"fly.notOwner");return true;}
-        boolean on=args.length==2?value.equals("on"):!ClaimFlight.allows(here);
-        if(on&&own.stream().anyMatch(claim->lockedByProtect(world,x,y,z,claim.id()))){send(sender,"fly.locked");return true;}
+        boolean on=args.length>1?value.equals("on"):!ClaimFlight.allows(here);
+        boolean named=args.length==3;
+        if(on&&own.stream().anyMatch(claim->named?lockedByProtect(claim):lockedByProtect(world,x,y,z,claim.id()))){send(sender,"fly.locked");return true;}
         try{
             var saved=own.stream().map(claim->Main.setClaimFly(claim.id().toString(),on)).toArray(java.util.concurrent.CompletableFuture[]::new);
             java.util.concurrent.CompletableFuture.allOf(saved).whenComplete((done,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
@@ -333,6 +343,11 @@ public final class LandCommand extends Command {
     }
     public static boolean mayToggleFlight(Player player){
         return player.hasPermission("tokaland.fly.claim");
+    }
+    /** A claim named from elsewhere is checked at the middle of each of its parts. */
+    private boolean lockedByProtect(LandClaim claim){
+        return claim.selections().stream().anyMatch(part->lockedByProtect(part.world(),(part.minX()+part.maxX())/2,
+                (part.minY()+part.maxY())/2,(part.minZ()+part.maxZ())/2,claim.id()));
     }
     /** tokaProtect's world and region settings can keep an owner from switching flight on. */
     private boolean lockedByProtect(String world,int x,int y,int z,UUID claim){

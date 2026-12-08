@@ -25,7 +25,7 @@
 
 | 指令 | 用途 | 權限 |
 | --- | --- | --- |
-| `/land fly [on\|off]` | 開關腳下領地的飛行；領地視窗也可切換 | `tokaland.fly.claim`（預設 OP） |
+| `/land fly [on\|off] [領地]` | 開關飛行，未指定領地時為腳下領地；也可在領地視窗該領地的管理頁切換 | `tokaland.fly.claim`（預設 OP） |
 
 在開啟飛行的領地內，有 `tokaland.fly`（預設無人）的玩家可以飛行。管理員（`tokaland.admin`）可切換任何領地。
 

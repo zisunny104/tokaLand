@@ -174,8 +174,11 @@ public final class LandWindow implements Listener {
             return;
         }
         if (mine) {
-            if (dev.toka.land.command.LandCommand.mayToggleFlight(player) || dev.toka.land.command.LandCommand.flyAdmin(player))
-                menu.button(text(player, "window.fly"), "textures/items/feather", () -> player.getServer().dispatchCommand(player, "land fly"));
+            if (dev.toka.land.command.LandCommand.mayToggleFlight(player) || dev.toka.land.command.LandCommand.flyAdmin(player)) {
+                boolean flying = Boolean.TRUE.equals(claim.details().fly());
+                menu.button(text(player, "window.fly", text(player, flying ? "window.flyOn" : "window.flyOff")), "textures/items/feather",
+                        () -> run(player, "land fly " + (flying ? "off " : "on ") + id));
+            }
             menu.button(text(player, "window.showBounds"), "textures/ui/world_glyph_color", () -> showBounds(player, claim));
             menu.button(text(player, "window.rename"), "textures/items/name_tag", () -> renameForm(player, claim));
             menu.button(text(player, "window.members"), "textures/ui/FriendsIcon", () -> membersForm(player, claim));
