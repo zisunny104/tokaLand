@@ -301,6 +301,10 @@ public final class Main extends PluginBase {
         return TeleportQueries.display(main.index(), idOrName);
     }
 
+    /** The last map answer; the index is replaced on every change, so the same index and language give the same text. */
+    private Object mapLayerIndex;
+    private String mapLayerLanguage, mapLayerRows;
+
     // API: tokaWorlds draws these on its web map
     /** Every claim as name, kind, type, world and flat boxes [x1, z1, x2, z2]; with the owner's name where it is known, as the game shows it to anyone. */
     public static String mapLayerJson() {
@@ -309,7 +313,9 @@ public final class Main extends PluginBase {
         if (main == null || !main.isReady()) return rows.toString();
         main.requirePrimaryThread();
         String language = main.getConfig().getString("language", "zh-TW");
-        for (var claim : main.allClaims()) {
+        var index = main.index();
+        if (index == main.mapLayerIndex && language.equals(main.mapLayerLanguage)) return main.mapLayerRows;
+        for (var claim : index.all()) {
             var row = new com.google.gson.JsonObject();
             row.addProperty("name", claim.displayName(language));
             row.addProperty("kind", claim.kind().name());
@@ -329,7 +335,10 @@ public final class Main extends PluginBase {
             row.add("boxes", boxes);
             rows.add(row);
         }
-        return rows.toString();
+        main.mapLayerRows = rows.toString();
+        main.mapLayerLanguage = language;
+        main.mapLayerIndex = index;
+        return main.mapLayerRows;
     }
 
     // API: other plugins register their callbacks here
