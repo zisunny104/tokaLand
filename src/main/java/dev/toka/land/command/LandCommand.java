@@ -22,6 +22,8 @@ public final class LandCommand extends Command {
     private final Main plugin;
     private final ClaimTools tools;
     private final HelpPages help;
+    /** What each player was last asked to confirm ("action claim-id"), so a confirm typed somewhere else does nothing. */
+    private final java.util.Map<UUID,String> asked=new java.util.HashMap<>();
     public LandCommand(Main plugin) {
         super("land", "Land 領地管理", "/land help");
         this.plugin=plugin;
@@ -45,7 +47,10 @@ public final class LandCommand extends Command {
         rebuiltParams.put("list",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandlist",new String[]{"list"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("set",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandset",new String[]{"set"})),CommandParameter.newType("name",CommandParamType.STRING)});
         rebuiltParams.put("fly",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandfly",new String[]{"fly"})),CommandParameter.newEnum("value",true,new CommandEnum("TokaLandFlyValue",new String[]{"on","off"})),CommandParameter.newType("claim",true,cn.nukkit.command.data.CommandParamType.STRING)});
-        rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newType("claim",true,CommandParamType.STRING)});
+        rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newType("claim",true,CommandParamType.STRING),CommandParameter.newType("option",true,CommandParamType.STRING),CommandParameter.newType("option2",true,CommandParamType.STRING)});
+        rebuiltParams.put("tpaccessHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandTpHere",new String[]{"tpaccess"})),CommandParameter.newEnum("access",new CommandEnum("TokaLandTpAccess",new String[]{"owner","member","all"}))});
+        rebuiltParams.put("leaveHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandLeaveHere",new String[]{"leave"})),CommandParameter.newEnum("confirm",true,new CommandEnum("TokaLandConfirm",new String[]{"confirm"}))});
+        rebuiltParams.put("removeHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newEnum("option",true,new CommandEnum("TokaLandRemoveHere",new String[]{"confirm","norefund"})),CommandParameter.newEnum("option2",true,new CommandEnum("TokaLandRemoveHere2",new String[]{"confirm","norefund"}))});
         rebuiltParams.put("remove",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newType("claimId",CommandParamType.STRING),CommandParameter.newEnum("refund",true,new CommandEnum("TokaLandNoRefund",new String[]{"norefund"}))});
         rebuiltParams.put("select-draft",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandSelectDraft",new String[]{"select"})),CommandParameter.newEnum("what",new CommandEnum("TokaLandDraft",new String[]{"vert","size"}))});
         rebuiltParams.put("select-coordinates", SelectionCommand.parameters("TokaLand"));
@@ -60,7 +65,7 @@ public final class LandCommand extends Command {
         if(names.isEmpty())return data;
         for(CommandData version:data.versions){
             var overload=new CommandOverload();
-            overload.input.parameters=new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandLeaveAction",new String[]{"leave"})),CommandParameter.newEnum("claim",new CommandEnum("TokaLandMemberClaims",names))};
+            overload.input.parameters=new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandLeaveAction",new String[]{"leave"})),CommandParameter.newEnum("claim",new CommandEnum("TokaLandMemberClaims",names)),CommandParameter.newEnum("confirm",true,new CommandEnum("TokaLandConfirm",new String[]{"confirm"}))};
             version.overloads.put("leaveMember",overload);
         }
         return data;
@@ -79,8 +84,7 @@ public final class LandCommand extends Command {
         if(action.equals("leave"))return leave(sender,args);
         if(action.equals("tpaccess"))return tpAccess(sender,args);
         if(action.equals("fly"))return fly(sender,args);
-        if(action.equals("sub")||action.equals("lease"))return plugin.leases().command(sender,args);
-        if(action.equals("auction"))return plugin.auctions().command(sender,args);
+        if(action.equals("sub")||action.equals("lease")||action.equals("auction"))return lettings(sender,action,args);
 
         if(action.equals("expand"))return SelectionCommand.expand(plugin,sender,args,ClaimKind.PLAYER);
         if(Set.of("set","tpl","select","slt").contains(action))return purchaseCommand(sender,action,args);
@@ -181,8 +185,15 @@ public final class LandCommand extends Command {
                 return true;
             }
             if(action.equals("remove")){
-                if(args.length<2||args.length>3||args.length==3&&!args[2].equalsIgnoreCase("norefund")){send(player,"command.usage");return true;}
-                return remove(player,UUID.fromString(args[1]),args.length==2);
+                boolean refund=true,confirmed=false;String id=null;
+                for(int i=1;i<args.length;i++){
+                    if(args[i].equalsIgnoreCase("norefund"))refund=false;
+                    else if(args[i].equalsIgnoreCase("confirm"))confirmed=true;
+                    else if(id==null&&i==1)id=args[i];
+                    else{send(player,"command.usage");return true;}
+                }
+                if(id!=null)return remove(player,UUID.fromString(id),refund);
+                return removeHere(player,refund,confirmed);
             }
             if(action.equals("restore")){
                 if(args.length!=2){send(player,"command.usage");return true;}
@@ -220,6 +231,57 @@ public final class LandCommand extends Command {
             return true;
         }catch(RuntimeException failure){send(player,"purchase.unavailable",failure.getMessage());return true;}
     }
+    /** Without an ID the claim is the one the player stands in; it is named first and deleted on confirm. */
+    private boolean removeHere(CommandSender sender,boolean refund,boolean confirmed){
+        if(!(sender instanceof Player player)){send(sender,"command.usage");return true;}
+        var here=plugin.management().claimsAround(player).stream().filter(c->c.kind()==ClaimKind.PLAYER).toList();
+        var claim=ClaimTargets.resolve(here,null);
+        if(confirmed(player,"remove",claim,confirmed,false))return remove(sender,claim.id(),refund);
+        send(sender,"remove.confirm",claim.name(),claim.id(),refund?"":"norefund ");
+        return true;
+    }
+    /**
+     * Whether to go ahead. A confirm that names the claim is enough (the window has already asked); one without a name
+     * must be for the claim that was just shown. Otherwise the question is remembered for the next confirm.
+     */
+    private boolean confirmed(Player player,String action,LandClaim claim,boolean confirm,boolean named){
+        String question=action+" "+claim.id(),before=asked.remove(player.getUniqueId());
+        if(confirm&&(named||question.equals(before)))return true;
+        asked.put(player.getUniqueId(),question);
+        return false;
+    }
+    private static String[] withoutConfirm(String[] args){
+        return args.length>1&&args[args.length-1].equalsIgnoreCase("confirm")?java.util.Arrays.copyOf(args,args.length-1):args;
+    }
+    /** The one claim underfoot that passes the filter. */
+    private LandClaim underfoot(Player player,java.util.function.Predicate<LandClaim> filter){
+        return ClaimTargets.resolve(plugin.management().claimsAround(player).stream().filter(filter).toList(),null);
+    }
+    /** "lease|auction info|cancel|release" without a claim means the sub-claim underfoot. */
+    private boolean lettings(CommandSender sender,String action,String[] given){
+        boolean lease=!action.equals("auction");
+        String word=given.length>1?given[1].toLowerCase(Locale.ROOT):"";
+        boolean release=lease&&(word.equals("release")||word.equals("leave"));
+        String[] args=release?withoutConfirm(given):given;
+        boolean confirm=args.length!=given.length;
+        if(!action.equals("sub")&&sender instanceof Player player&&sender.hasPermission("tokaland.use")
+                &&(release||word.equals("info")||word.equals("cancel"))&&(args.length==2||release&&args.length==3)){
+            try{
+                boolean named=args.length==3;
+                LandClaim claim=named?null:underfoot(player,c->c.parentClaimId()!=null);
+                if(release){
+                    String typed=named?args[2]:null;
+                    LandClaim target=named?plugin.allClaims().stream().filter(c->c.name().equalsIgnoreCase(typed)||c.id().toString().equalsIgnoreCase(typed)).findFirst().orElse(null):claim;
+                    // A name that matches nothing goes through, for the usual answer.
+                    if(target!=null&&!confirmed(player,"release",target,confirm,named)){send(sender,"lease.releaseConfirm",target.name(),named?target.name()+" ":"");return true;}
+                    args=new String[]{args[0],args[1],target==null?args[2]:target.id().toString()};
+                }else args=new String[]{args[0],args[1],claim.id().toString()};
+            }catch(ClaimTargets.Ambiguous ambiguous){
+                send(sender,"management.ambiguous");for(var match:ambiguous.matches())send(sender,"management.target",match.name(),match.id());return true;
+            }catch(IllegalArgumentException none){send(sender,"lease.notHere");return true;}
+        }
+        return lease?plugin.leases().command(sender,args):plugin.auctions().command(sender,args);
+    }
     /** Backs the claim up to a file, then deletes it for an owner who is not there. */
     private boolean remove(CommandSender sender,UUID id,boolean refund){
         var found=plugin.getClaim(id);
@@ -256,13 +318,19 @@ public final class LandCommand extends Command {
     private boolean owns(UUID player,String query){
         try{ClaimTargets.resolve(plugin.index().ownedBy(player),query);return true;}catch(IllegalArgumentException none){return false;}
     }
-    private boolean leave(CommandSender sender,String[] args){
+    /** /land leave [claim] [confirm] */
+    private boolean leave(CommandSender sender,String[] given){
         if(!(sender instanceof Player player)||!sender.hasPermission("tokaland.use")){send(sender,"command.denied");return true;}
-        if(args.length!=2){send(sender,"command.usage");return true;}
+        String[] args=withoutConfirm(given);
+        if(args.length>2){send(sender,"command.usage");return true;}
+        boolean named=args.length==2;
         UUID me=player.getUniqueId();
         try{
-            if(owns(me,args[1])){send(sender,"leave.owner");return true;}
-            LandClaim claim=ClaimTargets.resolve(plugin.index().memberOf(me),args[1]);
+            if(named&&owns(me,args[1])){send(sender,"leave.owner");return true;}
+            var mine=plugin.index().memberOf(me);
+            var memberIds=mine.stream().map(LandClaim::id).collect(java.util.stream.Collectors.toSet());
+            LandClaim claim=named?ClaimTargets.resolve(mine,args[1]):underfoot(player,c->memberIds.contains(c.id()));
+            if(!confirmed(player,"leave",claim,args.length!=given.length,named)){send(sender,"leave.confirm",claim.name(),named?args[1]+" ":"");return true;}
             plugin.management().leave(player,claim).whenComplete((revision,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
                 if(error!=null){leaveFailed(sender,rootMessage(error));return;}
                 send(sender,"leave.done",claim.name());
@@ -286,14 +354,14 @@ public final class LandCommand extends Command {
     /** /land tpaccess &lt;claim&gt; owner|member|all: the claim's owner (or an administrator) chooses who may use its teleport point. */
     private boolean tpAccess(CommandSender sender,String[] args){
         if(!(sender instanceof Player player)||!sender.hasPermission("tokaland.use")){send(sender,"command.denied");return true;}
-        var access=args.length==3?TeleportAccess.parse(args[2]):Optional.<TeleportAccess>empty();
+        var access=args.length==2||args.length==3?TeleportAccess.parse(args[args.length-1]):Optional.<TeleportAccess>empty();
         if(access.isEmpty()){send(sender,"command.usage");return true;}
         try{
             // The claims under the player's feet, like the other editing commands, and the ones they own, so the window can name any of them.
             Map<UUID,LandClaim> candidates=new LinkedHashMap<>();
             plugin.management().claimsAround(player).forEach(claim->candidates.put(claim.id(),claim));
             plugin.index().ownedBy(player.getUniqueId()).stream().filter(claim->claim.kind()==ClaimKind.PLAYER).forEach(claim->candidates.putIfAbsent(claim.id(),claim));
-            LandClaim before=ClaimTargets.resolve(candidates.values(),args[1]);
+            LandClaim before=args.length==3?ClaimTargets.resolve(candidates.values(),args[1]):underfoot(player,c->true);
             plugin.management().check(player,before);
             plugin.management().edit(player,before,ClaimEdits.teleportAccess(before,access.get())).whenComplete((revision,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
                 if(error==null)send(sender,"tpaccess.done",before.name(),plugin.texts().text(sender,"window.tpaccess."+access.get().name()));
@@ -370,7 +438,8 @@ public final class LandCommand extends Command {
         if(!(sender instanceof Player player)||!sender.hasPermission("tokaland.use")){send(sender,"command.denied");return true;}
         // "norefund" accepts deleting without a refund when the treasury cannot cover it.
         boolean noRefund=action.equals("del")&&Arrays.stream(given).skip(1).anyMatch(a->a.equalsIgnoreCase("norefund"));
-        final String[] args=noRefund?Arrays.stream(given).filter(a->!a.equalsIgnoreCase("norefund")).toArray(String[]::new):given;
+        boolean confirm=action.equals("del")&&Arrays.stream(given).skip(1).anyMatch(a->a.equalsIgnoreCase("confirm"));
+        final String[] args=action.equals("del")?Arrays.stream(given).filter(a->!a.equalsIgnoreCase("norefund")&&!a.equalsIgnoreCase("confirm")).toArray(String[]::new):given;
         try{
             String target=null;
             if(action.equals("tpl")||action.equals("del")){if(args.length>2){send(sender,"command.usage");return true;}if(args.length==2)target=args[1];}
@@ -381,6 +450,9 @@ public final class LandCommand extends Command {
             }else{if(args.length<2||args.length>3){send(sender,"command.usage");return true;}if(args.length==3)target=args[2];}
             LandClaim before=ClaimTargets.resolve(plugin.management().claimsAround(player),target);plugin.management().check(player,before);
             if(action.equals("del")){
+                if(!confirmed(player,"del",before,confirm,target!=null)){
+                    send(sender,"management.deleteConfirm",before.name(),(target==null?"":target+" ")+(noRefund?"norefund ":""));return true;
+                }
                 plugin.trading().sell(player,before,noRefund).whenComplete((result,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
                     if(error!=null)send(sender,"purchase.unavailable",error.getClass().getSimpleName());
                     else send(sender,"management.saleResult",result.status(),result.operation(),result.detail());

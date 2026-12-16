@@ -113,7 +113,7 @@ public final class Auctions {
             List<Auction> starts = book.all().stream().filter(a -> a.id.startsWith(key)).toList();
             if (starts.size() == 1) return starts.get(0);
         }
-        return book.all().stream().filter(a -> a.claimName != null && a.claimName.equalsIgnoreCase(target.strip()))
+        return book.all().stream().filter(a -> key.equalsIgnoreCase(a.claimId) || a.claimName != null && a.claimName.equalsIgnoreCase(target.strip()))
                 .min(Comparator.comparing((Auction a) -> !a.active()).thenComparing(Comparator.comparingLong((Auction a) -> a.endAt).reversed())).orElse(null);
     }
 

@@ -97,7 +97,7 @@ public final class Leases {
     Optional<LandClaim> claim(UUID id) { return plugin.getClaim(id); }
 
     Optional<LandClaim> named(String name) {
-        return plugin.allClaims().stream().filter(c -> c.name().equalsIgnoreCase(name)).findFirst();
+        return plugin.allClaims().stream().filter(c -> c.name().equalsIgnoreCase(name) || c.id().toString().equalsIgnoreCase(name)).findFirst();
     }
 
     Optional<UUID> ownerOf(LandClaim claim) { return ClaimAccess.effectiveOwner(plugin.index(), claim.id()); }

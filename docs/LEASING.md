@@ -71,7 +71,7 @@
 - **tokaShop**：承租人在自己的下級領地可以開攤位店；稅金照常進主公有帳戶。
 
 ## 指令與視窗
-`/land lease offer|set|cancel|rent|release|info|list`。領地視窗的詳細頁有「建立下級領地」與「出租」按鈕，租賃選單列出可承租的下級領地與自己的租約；承租人在詳細頁可看租約並退租。
+`/land lease offer|set|cancel|rent|release|info|list`。`cancel`、`release`、`info` 不打下級領地時使用腳下那塊；`release` 需再輸入 `confirm`。領地視窗的詳細頁有「建立下級領地」與「出租」按鈕，租賃選單列出可承租的下級領地與自己的租約；承租人在詳細頁可看租約並退租。
 
 ## 預設值
 設定在 tokaLand 的 `lease:` 區段：貨幣、一期天數（90）、預付上限期數（12）、寬限天數（7）、起訖日時區、`allow-perpetual`（預設 false，開啟後出租人才能選沒有期限的租約）。折扣、押金與租金收款對象由出租人在租約上設定；收款對象預設是上級領地的實際擁有者。

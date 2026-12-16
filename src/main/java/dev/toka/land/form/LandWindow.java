@@ -168,7 +168,7 @@ public final class LandWindow implements Listener {
         if (portal() != null && mayGo(player, claim)) menu.button(text(player, "window.teleport"), "textures/items/ender_pearl", () -> goTo(player, claim));
         if (member) {
             menu.button(text(player, "window.leave"), "textures/items/door_iron", () -> confirm(player, text(player, "window.leave"),
-                    text(player, "window.leaveText", claim.name()), () -> run(player, "land leave " + id)));
+                    text(player, "window.leaveText", claim.name()), () -> run(player, "land leave " + id + " confirm")));
             menu.button(text(player, "window.close"), null, () -> { });
             menu.show();
             return;
@@ -188,7 +188,7 @@ public final class LandWindow implements Listener {
             if (claim.parentClaimId() != null) menu.button(text(player, "window.offer"), "textures/items/emerald", () -> lease.offerForm(player, id));
             if (claim.parentClaimId() != null) menu.button(text(player, "aw.start"), "textures/items/gold_nugget", () -> auction.startForm(player, id));
             menu.button(text(player, "window.delete"), "textures/ui/trash", () -> confirm(player, text(player, "window.delete"),
-                    text(player, "window.deleteText", claim.name()), () -> run(player, "land del " + id)));
+                    text(player, "window.deleteText", claim.name()), () -> run(player, "land del " + id + " confirm")));
         }
         if (tenant) menu.button(text(player, "lw.release"), "textures/items/gold_ingot", () -> lease.rentalDetail(player, held));
         menu.show();

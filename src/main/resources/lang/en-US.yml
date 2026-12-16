@@ -10,6 +10,7 @@ command:
   usage: "§eUse /land help to see available commands."
   reloaded: "§aSettings and language files were read again."
 management:
+  deleteConfirm: '§e[Land] This deletes "${0}". To confirm: /land del ${1}confirm'
   treasuryShort: "§e[Land] The treasury cannot cover the refund. To delete anyway without a refund, add norefund at the end of the command."
   saleStarted: "§b[Land] Saving deletion and refund transaction. Please wait."
   saleResult: "§b[Land] Deletion/refund: ${0}; ID: ${1}; ${2}"
@@ -21,6 +22,7 @@ management:
   # ${0}=claim display name ${1}=who added you ${2}=level ${3}=claim name
   added: "§b[Land] ${1} added you to ${0} as ${2}. To leave, use /land leave ${3}, or open the claim in the land window and press Leave."
 leave:
+  confirm: '§e[Land] You will leave "${0}" and have to be added again. To confirm: /land leave ${1}confirm'
   done: "§a[Land] You left ${0}."
   owner: "§e[Land] Owners and tenants cannot leave their own claim."
   viaParent: "§e[Land] Your access comes from the parent claim; leave that one instead."
@@ -194,17 +196,17 @@ help:
   leaseMenu: "§e/land lease §7- §bOpen the lease window"
   leaseOffer: "§e/land lease offer <sub> <rent> [days] §7- §bOffer for rent; -1 days means no term and needs lease.allow-perpetual"
   leaseSet: "§e/land lease set <sub> <max|grace|renew|discount|rent> <value> §7- §bmax prepaid periods / grace days / auto-renew on or off / prepay discount periods:percent / rent"
-  leaseCancel: "§e/land lease cancel <sub> §7- §bWithdraw the offer; not possible while it is let"
+  leaseCancel: "§e/land lease cancel [sub] §7- §bWithdraw the offer; not possible while it is let"
   leaseRent: "§e/land lease rent <sub> [periods] [start yyyy-MM-dd] [end yyyy-MM-dd] §7- §bRent; start is the first day, end the latest end day"
-  leaseRelease: "§e/land lease release <sub> §7- §bEnd the letting; paid rent is not returned, a reservation before its start is refunded"
-  leaseInfo: "§e/land lease info <sub> §7- §bShow the terms and the tenant"
+  leaseRelease: "§e/land lease release [sub] [confirm] §7- §bEnd the letting; paid rent is not returned, a reservation before its start is refunded"
+  leaseInfo: "§e/land lease info [sub] §7- §bShow the terms and the tenant"
   leaseList: "§e/land lease list §7- §bList open lettings and yours"
   auctionMenu: "§e/land auction §7- §bOpen the auction window"
   auctionStart: "§e/land auction start <sub> <start price> [hours] §7- §bAuction a vacant sub-claim; the least raise is 5% of the start price (at least 1)"
   auctionBid: "§e/land auction bid <sub or ID> <amount> §7- §bBid; the money is held and returned in full when you are outbid"
-  auctionCancel: "§e/land auction cancel <sub> §7- §bCall the auction off; not possible once someone has bid"
+  auctionCancel: "§e/land auction cancel [sub] §7- §bCall the auction off; not possible once someone has bid"
   auctionList: "§e/land auction list [page] §7- §bList running auctions"
-  auctionInfo: "§e/land auction info <ID or name> §7- §bShow the price, the time left and the latest bids"
+  auctionInfo: "§e/land auction info [ID or name] §7- §bShow the price, the time left and the latest bids"
   info: "§e/land info §7- §bShow the claim under your feet"
   show: "§e/land show §7- §bShow the outline of the claim you stand in"
   list: "§e/land list [player] §7- §bList a player's claims (default: you)"
@@ -215,14 +217,14 @@ help:
   give: "§e/land give <player> [claim] §7- §bTransfer a claim; the refund goes with it"
   type: "§e/land type <land|pvp> [claim] §7- §bMake it an ordinary or a PvP claim"
   group: "§e/land group <add|visitor|del|list> [player] [claim] §7- §bManage shared members; add makes a member, visitor a visitor (enter and teleport only)"
-  leave: "§e/land leave <claim> §7- §bLeave a claim you are a member of"
-  tpaccess: "§e/land tpaccess <claim> <owner|member|all> §7- §bWho may use the claim teleport point: owner / plus members / everyone"
+  leave: "§e/land leave [claim] [confirm] §7- §bLeave a claim you are a member of (none typed: the one you stand in)"
+  tpaccess: "§e/land tpaccess [claim] <owner|member|all> §7- §bWho may use the claim teleport point: owner / plus members / everyone"
   fly: "§e/land fly [on|off] [claim] §7- §bSwitch flight in your own claim (needs tokaland.fly.claim; administrators in any claim)"
-  del: "§e/land del [claim] [norefund] §7- §bDelete a claim and take its refund; add norefund if the treasury is short"
+  del: "§e/land del [claim] [norefund] [confirm] §7- §bDelete a claim and take its refund; add norefund if the treasury is short"
   note: "§8[claim] is an ID or a name; required when several claims are under your feet."
   grant: "§e/land grant <player> <name> §7- §bCreate a claim for a player from the selection, free and not refundable"
   refund: "§e/land refund <amount> [claim] §7- §bSet what deleting the claim pays back; 0 = nothing"
-  remove: '§e/land remove <claim ID> [norefund] §7- §bBack up, delete and refund a claim; a refund for an old name waits for its account'
+  remove: '§e/land remove [claim ID] [norefund] §7- §bBack up, delete and refund a claim (no ID: the one you stand in, then confirm); a refund for an old name waits for its account'
   deleted: "§e/land deleted [page] §7- §bList deleted claims that can be restored, with their IDs"
   restore: "§e/land restore <claim ID> §7- §bPut a deleted claim back as it was; the refund is not taken back, settle it by hand"
   settle: "§e/land settle <claim ID> [percent] §7- §bFinish a stuck purchase that has not been paid, at the percent of its quote (default 100)"
@@ -247,6 +249,7 @@ refund:
 settle:
   result: "§b[Land] Purchase settlement: ${0} ${1}"
 remove:
+  confirm: '§e[Land] This deletes "${0}" (${1}). To confirm: /land remove ${2}confirm'
   done: '§a[Land] Deleted "${0}", refunded ${1}. Backup: ${2}'
   kept: '§a[Land] Deleted "${0}"; the refund of ${1} waits for the old name''s account. Backup: ${2}'
   failed: '§c[Land] The deletion did not finish: ${0} ${1}'
@@ -256,6 +259,8 @@ restore:
   done: "§a[Land] Claim ${0} restored. The refund paid at deletion (${1}) is not taken back."
   failed: "§c[Land] Cannot restore: ${0} ${1}"
 lease:
+  releaseConfirm: '§e[Land] This ends the lease of "${0}"; paid rent is not returned. To confirm: /land lease release ${1}confirm'
+  notHere: '§e[Land] There is no sub-claim here; stand in it or type its name.'
   usage: "§eSub-claims: /land sub <name> (select the area first; the upper claim is found from the selection); letting: /land lease offer <sub> <rent> [days], set <sub> <max|grace|renew|discount|rent> <value>, cancel, rent <sub> [periods] [start yyyy-MM-dd] [end yyyy-MM-dd], release, info, list; type /land help sub for details"
   noParent: "§cThe selection has to lie completely inside one claim."
   manyParents: "§cThe selection lies inside several claims; a sub-claim cannot be made."

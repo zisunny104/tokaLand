@@ -19,6 +19,10 @@
 | `/fac set <類型> [名稱]`、`/fac menu` | 在遊戲內建立與設定設施 | `tokaland.admin` |
 | `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
 
+| `/land leave`、`tpaccess`、`lease info/cancel/release`、`auction info/cancel` | 不打領地名稱時，使用腳下的領地 | `tokaland.use` |
+| `/land del`、`leave`、`lease release` | 需再輸入 `confirm` 才執行 | `tokaland.use` |
+| `/land remove [領地ID] [norefund]` | 管理員備份後刪除領地；不打 ID 時為腳下領地，需 `confirm` | `tokaland.admin` |
+
 完整指令用 `/land help`、`/fac help` 查看。
 
 ## 領地飛行

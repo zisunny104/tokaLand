@@ -10,6 +10,7 @@ command:
   usage: "§e請輸入 /land help 查看可用指令。"
   reloaded: "§a已重新讀取設定與語言。"
 management:
+  deleteConfirm: '§e[領地] 將刪除「${0}」。確認請輸入 /land del ${1}confirm'
   treasuryShort: "§e[領地] 公有帳戶餘額不足以退款。若仍要刪除且放棄退款，請在指令最後加上 norefund。"
   saleStarted: "§b[領地] 正在儲存刪除與退款交易，請等待結果。"
   saleResult: "§b[領地] 刪除／退款狀態：${0}；編號：${1}；${2}"
@@ -21,6 +22,7 @@ management:
   # ${0}=領地顯示名稱 ${1}=加入者 ${2}=身分 ${3}=領地名稱
   added: "§b[領地] ${1} 把你加入「${0}」，身分：${2}。想離開可輸入 /land leave ${3}，或在領地視窗打開該領地按「離開」。"
 leave:
+  confirm: '§e[領地] 將離開「${0}」，之後要重新被加入。確認請輸入 /land leave ${1}confirm'
   done: "§a[領地] 你已離開「${0}」。"
   owner: "§e[領地] 擁有者與承租人不能離開自己的領地。"
   viaParent: "§e[領地] 你的權限來自上級領地，請從上級領地離開。"
@@ -194,17 +196,17 @@ help:
   leaseMenu: "§e/land lease §7- §b開啟租賃視窗"
   leaseOffer: "§e/land lease offer <下級領地> <租金> [天數] §7- §b開放出租；天數 -1 為沒有期限，需開啟 lease.allow-perpetual"
   leaseSet: "§e/land lease set <下級領地> <max|grace|renew|discount|rent> <值> §7- §b最多預付期數／寬限天數／自動續租 on 或 off／預付折扣 期數：百分比／租金"
-  leaseCancel: "§e/land lease cancel <下級領地> §7- §b取消出租；已有人承租時不能取消"
+  leaseCancel: "§e/land lease cancel [下級領地] §7- §b取消出租；已有人承租時不能取消"
   leaseRent: "§e/land lease rent <下級領地> [期數] [start yyyy-MM-dd] [end yyyy-MM-dd] §7- §b承租；start 為起始日，end 為最晚終止日"
-  leaseRelease: "§e/land lease release <下級領地> §7- §b結束租賃；已付租金不退，起始日前的預約會退款"
-  leaseInfo: "§e/land lease info <下級領地> §7- §b查看出租條件與承租人"
+  leaseRelease: "§e/land lease release [下級領地] [confirm] §7- §b結束租賃；已付租金不退，起始日前的預約會退款"
+  leaseInfo: "§e/land lease info [下級領地] §7- §b查看出租條件與承租人"
   leaseList: "§e/land lease list §7- §b列出開放出租與你相關的租賃"
   auctionMenu: "§e/land auction §7- §b開啟拍賣視窗"
   auctionStart: "§e/land auction start <下級領地> <起標價> [小時] §7- §b開始拍賣空置的下級領地；每次最少加價為起標價的 5%（至少 1）"
   auctionBid: "§e/land auction bid <下級領地或ID> <金額> §7- §b出價；款項先保留，被超過時全額退還"
-  auctionCancel: "§e/land auction cancel <下級領地> §7- §b取消拍賣；已有人出價時不能取消"
+  auctionCancel: "§e/land auction cancel [下級領地] §7- §b取消拍賣；已有人出價時不能取消"
   auctionList: "§e/land auction list [頁] §7- §b列出進行中的拍賣"
-  auctionInfo: "§e/land auction info <ID或名稱> §7- §b查看價格、剩餘時間與最近的出價"
+  auctionInfo: "§e/land auction info [ID或名稱] §7- §b查看價格、剩餘時間與最近的出價"
   info: "§e/land info §7- §b查看腳下的領地"
   show: "§e/land show §7- §b在領地內顯示目前領地的範圍外框"
   list: "§e/land list [玩家] §7- §b列出玩家擁有的領地，不填為自己"
@@ -215,14 +217,14 @@ help:
   give: "§e/land give <玩家> [領地] §7- §b轉讓領地，退款跟著領地走"
   type: "§e/land type <land|pvp> [領地] §7- §b設為一般領地或可 PvP 領地"
   group: "§e/land group <add|visitor|del|list> [玩家] [領地] §7- §b管理分享成員；add 為成員，visitor 為訪客（只能進入與傳送）"
-  leave: "§e/land leave <領地> §7- §b離開自己是成員的領地"
-  tpaccess: "§e/land tpaccess <領地> <owner|member|all> §7- §b設定誰可以使用領地傳送點：擁有者／加上成員／所有人"
+  leave: "§e/land leave [領地] [confirm] §7- §b離開自己是成員的領地（不打就是所在領地）"
+  tpaccess: "§e/land tpaccess [領地] <owner|member|all> §7- §b設定誰可以使用領地傳送點：擁有者／加上成員／所有人"
   fly: "§e/land fly [on|off] [領地] §7- §b在自己的領地開關飛行（需 tokaland.fly.claim；管理員可用於任何領地）"
-  del: "§e/land del [領地] [norefund] §7- §b刪除領地並領取退款；公有帳戶不足時加 norefund 放棄退款"
+  del: "§e/land del [領地] [norefund] [confirm] §7- §b刪除領地並領取退款；公有帳戶不足時加 norefund 放棄退款"
   note: "§8[領地] 可填領地 ID 或名稱；腳下有多塊領地時必須指定。"
   grant: "§e/land grant <玩家> <名稱> §7- §b用選區直接為玩家建立領地，免費且不可退款"
   refund: "§e/land refund <金額> [領地] §7- §b設定刪除領地時的退款，0＝不可退款"
-  remove: '§e/land remove <領地ID> [norefund] §7- §b備份後刪除領地並退款；舊名稱尚無帳號時，退款保留到該帳號出現'
+  remove: '§e/land remove [領地ID] [norefund] §7- §b備份後刪除領地並退款（不打 ID 就是所在領地，需 confirm）；舊名稱尚無帳號時，退款保留到該帳號出現'
   deleted: "§e/land deleted [頁] §7- §b列出已刪除、可還原的領地與 ID"
   restore: "§e/land restore <領地ID> §7- §b把已刪除的領地原樣還原；退款不會自動收回，請另行處理"
   settle: "§e/land settle <領地ID> [百分比] §7- §b把卡住（尚未扣款）的購買按報價的百分比（預設 100）完成"
@@ -248,6 +250,7 @@ settle:
   # ${0}=狀態 ${1}=原因
   result: "§b[領地] 購買結算：${0} ${1}"
 remove:
+  confirm: '§e[領地] 將刪除「${0}」（${1}）。確認請輸入 /land remove ${2}confirm'
   done: '§a[領地] 已刪除「${0}」，退款 ${1}。備份：${2}'
   kept: '§a[領地] 已刪除「${0}」，退款 ${1} 保留到舊名稱的帳號出現。備份：${2}'
   failed: '§c[領地] 刪除沒有完成：${0} ${1}'
@@ -261,6 +264,8 @@ restore:
   # ${0}=狀態 ${1}=原因
   failed: "§c[領地] 無法還原：${0} ${1}"
 lease:
+  releaseConfirm: '§e[領地] 將結束「${0}」的租賃，已付租金不退。確認請輸入 /land lease release ${1}confirm'
+  notHere: '§e[領地] 腳下沒有下級領地，請站在裡面或打出名稱。'
   usage: "§e下級領地：/land sub <名稱>（先選好範圍，上級領地由選區判斷）；租賃：/land lease offer <下級領地> <租金> [天數]、set <下級領地> <max|grace|renew|discount|rent> <值>、cancel、rent <下級領地> [期數] [start yyyy-MM-dd] [end yyyy-MM-dd]、release、info、list；輸入 /land help sub 查看說明"
   noParent: "§c選區必須完全位於同一塊領地內。"
   manyParents: "§c選區位於多塊互不相屬的領地內，無法建立下級領地。"
