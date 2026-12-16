@@ -187,7 +187,7 @@ public final class LandWindow implements Listener {
             menu.button(text(player, "window.createSub"), "textures/items/map_filled", () -> lease.subForm(player));
             if (claim.parentClaimId() != null) menu.button(text(player, "window.offer"), "textures/items/emerald", () -> lease.offerForm(player, id));
             if (claim.parentClaimId() != null) menu.button(text(player, "aw.start"), "textures/items/gold_nugget", () -> auction.startForm(player, id));
-            if (player.hasPermission("tokaland.del")) menu.button(text(player, "window.delete"), "textures/ui/trash", () -> confirm(player, text(player, "window.delete"),
+            menu.button(text(player, "window.delete"), "textures/ui/trash", () -> confirm(player, text(player, "window.delete"),
                     text(player, "window.deleteText", claim.name()), () -> run(player, "land del " + id)));
         }
         if (tenant) menu.button(text(player, "lw.release"), "textures/items/gold_ingot", () -> lease.rentalDetail(player, held));

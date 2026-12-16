@@ -219,11 +219,10 @@ help:
   leave: "§e/land leave [領地] [confirm] §7- §b離開自己是成員的領地（不打就是所在領地）"
   tpaccess: "§e/land tpaccess [領地] <owner|member|all> §7- §b設定誰可以使用領地傳送點：擁有者／加上成員／所有人"
   fly: "§e/land fly [on|off] [領地] §7- §b在自己的領地開關飛行（需 tokaland.fly.claim；管理員可用於任何領地）"
-  del: "§e/land del [領地] [norefund] §7- §b刪除領地並領取退款；公有帳戶不足時加 norefund 放棄退款"
+  del: "§e/land del [領地|ID] [norefund] §7- §b刪除領地並退款；管理員刪別人的要加 confirm；公有帳戶不足時加 norefund"
   note: "§8[領地] 可填領地 ID 或名稱；腳下有多塊領地時必須指定。"
   grant: "§e/land grant <玩家> <名稱> §7- §b用選區直接為玩家建立領地，免費且不可退款"
   refund: "§e/land refund <金額> [領地] §7- §b設定刪除領地時的退款，0＝不可退款"
-  remove: '§e/land remove [領地ID] [norefund] §7- §b備份後刪除領地並退款（不打 ID 就是所在領地，需 confirm）；舊名稱尚無帳號時，退款保留到該帳號出現'
   deleted: "§e/land deleted [頁] §7- §b列出已刪除、可還原的領地與 ID"
   restore: "§e/land restore <領地ID> §7- §b把已刪除的領地原樣還原；退款不會自動收回，請另行處理"
   settle: "§e/land settle <領地ID> [百分比] §7- §b把卡住（尚未扣款）的購買按報價的百分比（預設 100）完成"
@@ -249,7 +248,7 @@ settle:
   # ${0}=狀態 ${1}=原因
   result: "§b[領地] 購買結算：${0} ${1}"
 remove:
-  confirm: '§e[領地] 將刪除「${0}」（${1}）。確認請輸入 /land remove ${2}confirm'
+  confirm: '§e[領地] 將刪除「${0}」（${1}）。確認請輸入 /land del ${2}confirm'
   done: '§a[領地] 已刪除「${0}」，退款 ${1}。備份：${2}'
   kept: '§a[領地] 已刪除「${0}」，退款 ${1} 保留到舊名稱的帳號出現。備份：${2}'
   failed: '§c[領地] 刪除沒有完成：${0} ${1}'

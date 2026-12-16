@@ -219,11 +219,10 @@ help:
   leave: "§e/land leave [claim] [confirm] §7- §bLeave a claim you are a member of (none typed: the one you stand in)"
   tpaccess: "§e/land tpaccess [claim] <owner|member|all> §7- §bWho may use the claim teleport point: owner / plus members / everyone"
   fly: "§e/land fly [on|off] [claim] §7- §bSwitch flight in your own claim (needs tokaland.fly.claim; administrators in any claim)"
-  del: "§e/land del [claim] [norefund] §7- §bDelete a claim and take its refund; add norefund if the treasury is short"
+  del: "§e/land del [claim|ID] [norefund] §7- §bDelete a claim and take its refund; somebody else's (admin) needs confirm"
   note: "§8[claim] is an ID or a name; required when several claims are under your feet."
   grant: "§e/land grant <player> <name> §7- §bCreate a claim for a player from the selection, free and not refundable"
   refund: "§e/land refund <amount> [claim] §7- §bSet what deleting the claim pays back; 0 = nothing"
-  remove: '§e/land remove [claim ID] [norefund] §7- §bBack up, delete and refund a claim (no ID: the one you stand in, then confirm); a refund for an old name waits for its account'
   deleted: "§e/land deleted [page] §7- §bList deleted claims that can be restored, with their IDs"
   restore: "§e/land restore <claim ID> §7- §bPut a deleted claim back as it was; the refund is not taken back, settle it by hand"
   settle: "§e/land settle <claim ID> [percent] §7- §bFinish a stuck purchase that has not been paid, at the percent of its quote (default 100)"
@@ -248,7 +247,7 @@ refund:
 settle:
   result: "§b[Land] Purchase settlement: ${0} ${1}"
 remove:
-  confirm: '§e[Land] This deletes "${0}" (${1}). To confirm: /land remove ${2}confirm'
+  confirm: '§e[Land] This deletes "${0}" (${1}). To confirm: /land del ${2}confirm'
   done: '§a[Land] Deleted "${0}", refunded ${1}. Backup: ${2}'
   kept: '§a[Land] Deleted "${0}"; the refund of ${1} waits for the old name''s account. Backup: ${2}'
   failed: '§c[Land] The deletion did not finish: ${0} ${1}'
