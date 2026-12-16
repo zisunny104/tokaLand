@@ -57,7 +57,7 @@ public final class SaleCoordinator implements AutoCloseable {
                 var data=store.load("sale."+id).orElseThrow();
                 store.save("restored."+id,data);store.delete("sale."+id);
                 synchronized(this){entries.remove(id);publish();}
-                return new PurchaseCoordinator.Outcome("RESTORED",id,entry.amount+" "+entry.currency+" "+entry.recipient);
+                return new PurchaseCoordinator.Outcome("RESTORED",id,dev.toka.land.lease.LeaseInput.money(entry.amount)+" "+entry.currency+" "+entry.recipient);
             }catch(Exception failure){return new PurchaseCoordinator.Outcome("PENDING",id,root(failure).getClass().getSimpleName());}
         },worker);
     }

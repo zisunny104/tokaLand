@@ -198,7 +198,7 @@ public final class Leases {
         if (terms != null) terms.applyTo(lease);
         lease.state = Lease.VACANT;
         try { persist(lease); } catch (RuntimeException failure) { player.sendMessage(text(player, "lease.failed", rootMessage(failure))); return; }
-        player.sendMessage(text(player, "lease.offered", sub.name(), rent, period == -1 ? text(player, "lease.noTerm") : period + " " + text(player, "lease.days")));
+        player.sendMessage(text(player, "lease.offered", sub.name(), LeaseInput.money(rent), period == -1 ? text(player, "lease.noTerm") : period + " " + text(player, "lease.days")));
     }
 
     /** Changes one term of an offer: max (periods), grace (days), renew (on|off), discount (after:percent), rent */
@@ -284,7 +284,7 @@ public final class Leases {
         lease.paidUntil = 0;
         lease.lastTry = now;
         try { persist(lease); } catch (RuntimeException failure) { player.sendMessage(text(player, "lease.failed", rootMessage(failure))); return; }
-        player.sendMessage(text(player, "lease.paying", amount));
+        player.sendMessage(text(player, "lease.paying", LeaseInput.money(amount)));
         UUID tenant = player.getUniqueId();
         complete(lease, true).whenComplete((status, error) -> {
             if (error != null) tell(tenant, "lease.failed", rootMessage(error));
@@ -436,7 +436,7 @@ public final class Leases {
         var sub = named(subName).orElse(null);
         Lease lease = sub == null ? null : book.get(sub.id());
         if (lease == null) { player.sendMessage(text(player, "lease.noLease")); return; }
-        player.sendMessage(text(player, "lease.info", sub.name(), lease.state, lease.rent,
+        player.sendMessage(text(player, "lease.info", sub.name(), lease.state, LeaseInput.money(lease.rent),
                 lease.perpetual() ? text(player, "lease.noTerm") : lease.periodDays + " " + text(player, "lease.days"),
                 lease.maxPeriods, lease.discountAfter > 0 ? lease.discountAfter + ":" + lease.discountPercent + "%" : "-",
                 lease.tenantName == null ? "-" : lease.tenantName, lease.paidUntil == 0 ? "-" : formatTime(lease.shownEnd())));
@@ -449,7 +449,7 @@ public final class Leases {
             if (sub == null) continue;
             boolean mine = lease.lessor.equals(player.getUniqueId().toString()) || player.getUniqueId().toString().equals(lease.tenant);
             if ((Lease.VACANT.equals(lease.state) && lease.auctionId == null) || mine)
-                rows.add(text(player, "lease.row", sub.name(), lease.state, lease.rent, lease.perpetual() ? text(player, "lease.noTerm") : lease.periodDays + " " + text(player, "lease.days")));
+                rows.add(text(player, "lease.row", sub.name(), lease.state, LeaseInput.money(lease.rent), lease.perpetual() ? text(player, "lease.noTerm") : lease.periodDays + " " + text(player, "lease.days")));
         }
         player.sendMessage(text(player, "lease.listHeader", rows.size()));
         rows.stream().limit(30).forEach(player::sendMessage);

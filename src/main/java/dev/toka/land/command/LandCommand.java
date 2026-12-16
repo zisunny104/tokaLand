@@ -47,16 +47,19 @@ public final class LandCommand extends Command {
         rebuiltParams.put("list",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandlist",new String[]{"list"})),CommandParameter.newType("page",true,CommandParamType.INT)});
         rebuiltParams.put("set",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandset",new String[]{"set"})),CommandParameter.newType("name",CommandParamType.STRING)});
         rebuiltParams.put("fly",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandfly",new String[]{"fly"})),CommandParameter.newEnum("value",true,new CommandEnum("TokaLandFlyValue",new String[]{"on","off"})),CommandParameter.newType("claim",true,cn.nukkit.command.data.CommandParamType.STRING)});
-        rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newType("claim",true,CommandParamType.STRING),CommandParameter.newType("option",true,CommandParamType.STRING),CommandParameter.newType("option2",true,CommandParamType.STRING)});
+        rebuiltParams.put("del",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newEnum("option",true,new CommandEnum("TokaLandRemoveHere",new String[]{"confirm","norefund"})),CommandParameter.newEnum("option2",true,new CommandEnum("TokaLandRemoveHere2",new String[]{"confirm","norefund"}))});
         rebuiltParams.put("tpaccessHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandTpHere",new String[]{"tpaccess"})),CommandParameter.newEnum("access",new CommandEnum("TokaLandTpAccess",new String[]{"owner","member","all"}))});
         rebuiltParams.put("leaveHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandLeaveHere",new String[]{"leave"})),CommandParameter.newEnum("confirm",true,new CommandEnum("TokaLandConfirm",new String[]{"confirm"}))});
         rebuiltParams.put("removeHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newEnum("option",true,new CommandEnum("TokaLandRemoveHere",new String[]{"confirm","norefund"})),CommandParameter.newEnum("option2",true,new CommandEnum("TokaLandRemoveHere2",new String[]{"confirm","norefund"}))});
-        rebuiltParams.put("remove",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandremove",new String[]{"remove"})),CommandParameter.newType("claimId",CommandParamType.STRING),CommandParameter.newEnum("refund",true,new CommandEnum("TokaLandNoRefund",new String[]{"norefund"}))});
+        // No free-text line for "remove <id>": it hid the confirm hint. A typed ID is still accepted by the "action" line.
+        rebuiltParams.put("clear",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandclear",new String[]{"clear"})),confirmHint()});
+        rebuiltParams.put("releaseHere",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandlease",new String[]{"lease"})),CommandParameter.newEnum("what",new CommandEnum("TokaLandRelease",new String[]{"release"})),confirmHint()});
         rebuiltParams.put("select-draft",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandSelectDraft",new String[]{"select"})),CommandParameter.newEnum("what",new CommandEnum("TokaLandDraft",new String[]{"vert","size"}))});
         rebuiltParams.put("select-coordinates", SelectionCommand.parameters("TokaLand"));
         rebuiltParams.put("expand-coordinates", SelectionCommand.expandParameters("TokaLand"));
         setCommandParameters(rebuiltParams);
     }
+    private static CommandParameter confirmHint(){return CommandParameter.newEnum("confirm",true,new CommandEnum("TokaLandConfirm",new String[]{"confirm"}));}
     /** The claims the player is a member of are offered after "leave"; the free-text overload stays for names the client cannot list. */
     @Override public CommandDataVersions generateCustomCommandData(Player player){
         var data=super.generateCustomCommandData(player);
@@ -67,6 +70,9 @@ public final class LandCommand extends Command {
             var overload=new CommandOverload();
             overload.input.parameters=new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandLeaveAction",new String[]{"leave"})),CommandParameter.newEnum("claim",new CommandEnum("TokaLandMemberClaims",names)),CommandParameter.newEnum("confirm",true,new CommandEnum("TokaLandConfirm",new String[]{"confirm"}))};
             version.overloads.put("leaveMember",overload);
+            var delete=new CommandOverload();
+            delete.input.parameters=new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLanddel",new String[]{"del"})),CommandParameter.newEnum("claim",new CommandEnum("TokaLandMemberClaims",names)),CommandParameter.newEnum("option",true,new CommandEnum("TokaLandRemoveHere",new String[]{"confirm","norefund"})),CommandParameter.newEnum("option2",true,new CommandEnum("TokaLandRemoveHere2",new String[]{"confirm","norefund"}))};
+            version.overloads.put("delMember",delete);
         }
         return data;
     }
@@ -172,7 +178,7 @@ public final class LandCommand extends Command {
                 int pages=all.isEmpty()?1:(all.size()-1)/10+1;
                 if(page<1||page>pages){send(player,"command.invalidPage");return true;}
                 send(player,"restore.listHeader",page,pages,all.size());
-                for(int i=(page-1)*10;i<Math.min(page*10,all.size());i++){var d=all.get(i);send(player,"restore.listRow",d.id(),d.name(),d.amount(),d.currency());}
+                for(int i=(page-1)*10;i<Math.min(page*10,all.size());i++){var d=all.get(i);send(player,"restore.listRow",d.id(),d.name(),dev.toka.land.lease.LeaseInput.money(d.amount()),d.currency());}
                 return true;
             }
             if(action.equals("settle")){
@@ -218,7 +224,7 @@ public final class LandCommand extends Command {
                 long amount=Long.parseLong(args[1]);
                 var claim=ClaimTargets.resolve(plugin.management().claimsAround((Player)player),args.length==3?args[2]:null);
                 plugin.management().setRefund((Player)player,claim,amount).whenComplete((revision,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
-                    if(error!=null)send(player,"purchase.unavailable",rootMessage(error));else send(player,"refund.done",claim.name(),amount);
+                    if(error!=null)send(player,"purchase.unavailable",rootMessage(error));else send(player,"refund.done",claim.name(),dev.toka.land.lease.LeaseInput.money(amount));
                 }));
                 return true;
             }
@@ -298,7 +304,7 @@ public final class LandCommand extends Command {
             removal.sale().whenComplete((result,error)->plugin.getServer().getScheduler().scheduleTask(plugin,()->{
                 if(error!=null)send(sender,"purchase.unavailable",rootMessage(error));
                 else if(!result.status().equals("COMPLETED"))send(sender,"remove.failed",result.status(),result.detail());
-                else send(sender,removal.kept()?"remove.kept":"remove.done",claim.name(),removal.amount(),backup.getFileName());
+                else send(sender,removal.kept()?"remove.kept":"remove.done",claim.name(),dev.toka.land.lease.LeaseInput.money(removal.amount()),backup.getFileName());
             }));
         }catch(java.io.IOException failure){send(sender,"purchase.unavailable",failure.getClass().getSimpleName());}
         return true;
