@@ -1,6 +1,6 @@
 name: tokaLand
 main: dev.toka.land.Main
-version: 0.3.43
+version: 0.3.44
 api: ["1.0.4"]
 load: POSTWORLD
 softdepend: [BoundingBoxAPI, tokaDisplay, tokaProfiles, tokaWorlds, tokaEconomy]
@@ -8,6 +8,9 @@ permissions:
   tokaland.use:
     description: 使用領地選區與建地指令，仍受計價及領地規則檢查
     default: true
+  tokaland.del:
+    description: 用 /land del 或領地視窗刪除領地並退款
+    default: op
   tokaland.admin:
     description: 管理領地與協助擁有者編輯；不自動繞過 LOCK
     default: op

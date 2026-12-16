@@ -10,7 +10,6 @@ command:
   usage: "§e請輸入 /land help 查看可用指令。"
   reloaded: "§a已重新讀取設定與語言。"
 management:
-  deleteConfirm: '§e[領地] 將刪除「${0}」。確認請輸入 /land del ${1}confirm'
   treasuryShort: "§e[領地] 公有帳戶餘額不足以退款。若仍要刪除且放棄退款，請在指令最後加上 norefund。"
   saleStarted: "§b[領地] 正在儲存刪除與退款交易，請等待結果。"
   saleResult: "§b[領地] 刪除／退款狀態：${0}；編號：${1}；${2}"
@@ -220,7 +219,7 @@ help:
   leave: "§e/land leave [領地] [confirm] §7- §b離開自己是成員的領地（不打就是所在領地）"
   tpaccess: "§e/land tpaccess [領地] <owner|member|all> §7- §b設定誰可以使用領地傳送點：擁有者／加上成員／所有人"
   fly: "§e/land fly [on|off] [領地] §7- §b在自己的領地開關飛行（需 tokaland.fly.claim；管理員可用於任何領地）"
-  del: "§e/land del [領地] [norefund] [confirm] §7- §b刪除領地並領取退款；公有帳戶不足時加 norefund 放棄退款"
+  del: "§e/land del [領地] [norefund] §7- §b刪除領地並領取退款；公有帳戶不足時加 norefund 放棄退款"
   note: "§8[領地] 可填領地 ID 或名稱；腳下有多塊領地時必須指定。"
   grant: "§e/land grant <玩家> <名稱> §7- §b用選區直接為玩家建立領地，免費且不可退款"
   refund: "§e/land refund <金額> [領地] §7- §b設定刪除領地時的退款，0＝不可退款"

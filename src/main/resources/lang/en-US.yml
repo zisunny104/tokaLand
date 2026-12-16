@@ -10,7 +10,6 @@ command:
   usage: "§eUse /land help to see available commands."
   reloaded: "§aSettings and language files were read again."
 management:
-  deleteConfirm: '§e[Land] This deletes "${0}". To confirm: /land del ${1}confirm'
   treasuryShort: "§e[Land] The treasury cannot cover the refund. To delete anyway without a refund, add norefund at the end of the command."
   saleStarted: "§b[Land] Saving deletion and refund transaction. Please wait."
   saleResult: "§b[Land] Deletion/refund: ${0}; ID: ${1}; ${2}"
@@ -220,7 +219,7 @@ help:
   leave: "§e/land leave [claim] [confirm] §7- §bLeave a claim you are a member of (none typed: the one you stand in)"
   tpaccess: "§e/land tpaccess [claim] <owner|member|all> §7- §bWho may use the claim teleport point: owner / plus members / everyone"
   fly: "§e/land fly [on|off] [claim] §7- §bSwitch flight in your own claim (needs tokaland.fly.claim; administrators in any claim)"
-  del: "§e/land del [claim] [norefund] [confirm] §7- §bDelete a claim and take its refund; add norefund if the treasury is short"
+  del: "§e/land del [claim] [norefund] §7- §bDelete a claim and take its refund; add norefund if the treasury is short"
   note: "§8[claim] is an ID or a name; required when several claims are under your feet."
   grant: "§e/land grant <player> <name> §7- §bCreate a claim for a player from the selection, free and not refundable"
   refund: "§e/land refund <amount> [claim] §7- §bSet what deleting the claim pays back; 0 = nothing"
