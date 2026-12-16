@@ -1,3 +1,10 @@
+registration:
+  land:
+    description: "Land claim management"
+    usage: "/land help"
+  fac:
+    description: "Facility management"
+    usage: "/fac help"
 command:
   denied: "§cYou cannot inspect land data."
   status: "§bLand status: ${0}; ${1} claims."
@@ -219,12 +226,12 @@ help:
   leave: "§e/land leave [claim] [confirm] §7- §bLeave a claim you are a member of (none typed: the one you stand in)"
   tpaccess: "§e/land tpaccess [claim] <owner|member|all> §7- §bWho may use the claim teleport point: owner / plus members / everyone"
   fly: "§e/land fly [on|off] [claim] §7- §bSwitch flight in your own claim (needs tokaland.fly.claim; administrators in any claim)"
-  del: "§e/land del [claim|ID] [norefund] §7- §bDelete a claim and take its refund; somebody else's (admin) needs confirm"
+  del: "§e/land del [claim|ID] [norefund] §7- §bDelete a claim and take its refund"
   note: "§8[claim] is an ID or a name; required when several claims are under your feet."
   grant: "§e/land grant <player> <name> §7- §bCreate a claim for a player from the selection, free and not refundable"
   refund: "§e/land refund <amount> [claim] §7- §bSet what deleting the claim pays back; 0 = nothing"
   deleted: "§e/land deleted [page] §7- §bList deleted claims that can be restored, with their IDs"
-  restore: "§e/land restore <claim ID> §7- §bPut a deleted claim back as it was; the refund is not taken back, settle it by hand"
+  restore: "§e/land restore [claim ID] §7- §bPut a deleted claim back (no ID: the last you deleted); the refund is not taken back, settle it by hand"
   settle: "§e/land settle <claim ID> [percent] §7- §bFinish a stuck purchase that has not been paid, at the percent of its quote (default 100)"
   reset: "§e/land reset [claim] §7- §bReplace the claim's shape with the selection"
   clear: "§e/land clear [confirm] §7- §bPreview, then delete all player claims in the selection, no refund"
@@ -254,6 +261,8 @@ remove:
 restore:
   listHeader: "§b[Land] Deleted claims, page ${0}/${1}, ${2} in all"
   listRow: "§7${0} §f${1} §7refund ${2} ${3}"
+  hint: "§7[Land] To undo: /land restore (the refund is not taken back)"
+  nothing: "§e[Land] Nothing to undo; see /land deleted for IDs."
   done: "§a[Land] Claim ${0} restored. The refund paid at deletion (${1}) is not taken back."
   failed: "§c[Land] Cannot restore: ${0} ${1}"
 lease:

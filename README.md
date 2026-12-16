@@ -20,7 +20,7 @@
 | `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
 
 | `/land leave`、`tpaccess`、`lease info/cancel/release`、`auction info/cancel` | 不打領地名稱時，使用腳下的領地 | `tokaland.use` |
-| `/land del [領地\|ID] [norefund]` | 刪除領地並退款；管理員刪別人的會先要 `confirm`、備份，退款給擁有者 | `tokaland.use` |
+| `/land del [領地\|ID] [norefund]` | 刪除領地並退款；管理員刪別人的會備份並退款給擁有者，`/land restore` 還原最後刪的一塊 | `tokaland.use` |
 | `/land leave`、`lease release` | 需再輸入 `confirm` 才執行 | `tokaland.use` |
 
 完整指令用 `/land help`、`/fac help` 查看。

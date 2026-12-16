@@ -1,3 +1,10 @@
+registration:
+  land:
+    description: "Land 領地管理"
+    usage: "/land help"
+  fac:
+    description: "設施管理"
+    usage: "/fac help"
 command:
   denied: "§c你沒有查詢領地資料的權限。"
   status: "§bLand 狀態：${0}；領地共 ${1} 筆。"
@@ -219,12 +226,12 @@ help:
   leave: "§e/land leave [領地] [confirm] §7- §b離開自己是成員的領地（不打就是所在領地）"
   tpaccess: "§e/land tpaccess [領地] <owner|member|all> §7- §b設定誰可以使用領地傳送點：擁有者／加上成員／所有人"
   fly: "§e/land fly [on|off] [領地] §7- §b在自己的領地開關飛行（需 tokaland.fly.claim；管理員可用於任何領地）"
-  del: "§e/land del [領地|ID] [norefund] §7- §b刪除領地並退款；管理員刪別人的要加 confirm；公有帳戶不足時加 norefund"
+  del: "§e/land del [領地|ID] [norefund] §7- §b刪除領地並退款；公有帳戶不足時加 norefund"
   note: "§8[領地] 可填領地 ID 或名稱；腳下有多塊領地時必須指定。"
   grant: "§e/land grant <玩家> <名稱> §7- §b用選區直接為玩家建立領地，免費且不可退款"
   refund: "§e/land refund <金額> [領地] §7- §b設定刪除領地時的退款，0＝不可退款"
   deleted: "§e/land deleted [頁] §7- §b列出已刪除、可還原的領地與 ID"
-  restore: "§e/land restore <領地ID> §7- §b把已刪除的領地原樣還原；退款不會自動收回，請另行處理"
+  restore: "§e/land restore [領地ID] §7- §b把已刪除的領地原樣還原（不打 ID 就是你最後刪的）；退款不會自動收回，請另行處理"
   settle: "§e/land settle <領地ID> [百分比] §7- §b把卡住（尚未扣款）的購買按報價的百分比（預設 100）完成"
   reset: "§e/land reset [領地] §7- §b用選區取代領地範圍"
   clear: "§e/land clear [confirm] §7- §b預覽並刪除選區內所有玩家領地，不退款"
@@ -258,6 +265,8 @@ restore:
   # ${0}=領地ID ${1}=名稱 ${2}=退款金額 ${3}=幣別
   listRow: "§7${0} §f${1} §7退款 ${2} ${3}"
   # ${0}=領地ID ${1}=刪除時付出的退款（金額 幣別 領取人，不會自動收回）
+  hint: "§7[領地] 要取消請輸入 /land restore（退款不會自動收回）"
+  nothing: "§e[領地] 沒有可取消的刪除，請用 /land deleted 查 ID。"
   done: "§a[領地] 已還原領地 ${0}。刪除時付出的退款：${1}，不會自動收回。"
   # ${0}=狀態 ${1}=原因
   failed: "§c[領地] 無法還原：${0} ${1}"

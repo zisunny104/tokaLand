@@ -22,7 +22,8 @@ public final class FacilityCommand extends Command {
     private CompletableFuture<?> tail = CompletableFuture.completedFuture(null);
 
     public FacilityCommand(Main plugin) {
-        super("fac", "設施管理", "/fac help");
+        super("fac", plugin.texts().text(plugin.getServer().getConsoleSender(), "registration.fac.description"),
+                plugin.texts().text(plugin.getServer().getConsoleSender(), "registration.fac.usage"));
         this.plugin = plugin;
         setPermission("tokaland.admin");
         help = new HelpPages("fac", List.of(new HelpPages.Section("facility", "tokaland.admin", false,
@@ -61,6 +62,13 @@ public final class FacilityCommand extends Command {
                 CommandParameter.newType("world", CommandParamType.STRING)));
         parameters.put("rename", new CommandParameter[]{word("rename"), CommandParameter.newType("name", CommandParamType.STRING),
                 CommandParameter.newType("new", CommandParamType.STRING)});
+        parameters.put("help", new CommandParameter[]{word("help"), CommandParameter.newType("page", true, CommandParamType.INT)});
+        var type = CommandParameter.newEnum("type", new CommandEnum("TokaFacTypes", types()));
+        parameters.put("set", new CommandParameter[]{word("set"), type, CommandParameter.newType("name", true, CommandParamType.STRING)});
+        parameters.put("type", new CommandParameter[]{word("type"), type});
+        parameters.put("type-named", new CommandParameter[]{word("type"), CommandParameter.newType("name", CommandParamType.STRING), type});
+        parameters.put("lock", new CommandParameter[]{word("lock"),
+                CommandParameter.newEnum("on", true, new CommandEnum("TokaFacSwitch", new String[]{"on", "off"}))});
         setCommandParameters(parameters);
     }
 
@@ -86,7 +94,7 @@ public final class FacilityCommand extends Command {
         var data = super.generateCustomCommandData(player);
         if (data == null || !plugin.isReady()) return data;
         String[] worlds = plugin.getServer().getLevels().values().stream().map(level -> level.getFolderName())
-                .filter(world -> !world.contains(" ")).sorted().toArray(String[]::new);
+                .filter(world -> !world.contains(" ") && world.equals(world.toLowerCase(Locale.ROOT))).sorted().toArray(String[]::new);
         String[] names = plugin.facilities().list().stream().map(LandClaim::name)
                 .filter(name -> !name.contains(" ") && name.equals(name.toLowerCase(Locale.ROOT))).distinct().toArray(String[]::new);
         Map<String, CommandParameter[]> listed = new HashMap<>();
