@@ -132,6 +132,16 @@ window:
   teleportFailed: "§cYou cannot be teleported right now."
 facility:
   window:
+    listTitle: "Facilities"
+    listHint: "${0} facilities. Search by name, type or ID."
+    nearbyHint: "${0} facilities at your position or supporting block. Overlapping facilities are listed separately."
+    nearby: "Current position"
+    all: "All facilities"
+    edit: "Protection and use settings"
+    detail: "Type: ${0}\nID: ${1}"
+    useHint: "The switches below apply only in USE mode."
+    changed: "The facility changed. Please select it again."
+    locked: "This facility is locked. Its settings cannot be changed."
     title: "Facility: ${0}"
     mode: "Mode"
     saved: "§aFacility settings saved."
@@ -244,7 +254,7 @@ help:
   facRename: "§e/fac rename <name> <new name> §7- §bRename"
   facDel: "§e/fac del [name] [confirm] §7- §bDelete (permanent, no refund); without a name, the facility under your feet"
   facType: "§e/fac type [name] <type> §7- §bChange the type, shape unchanged"
-  facMenu: "§e/fac menu [name] §7- §bWindow for the mode and the USE mode switches"
+  facMenu: "§e/fac menu [name] §7- §bBrowse facilities, or open settings for a named facility"
   facMode: "§e/fac mode [name] <open|protect|private|use> §7- §bWho may build; use: use and farm, no building changes"
   facLock: "§e/fac lock [name] [on|off] §7- §bLock; while locked it can only be unlocked"
 grant:

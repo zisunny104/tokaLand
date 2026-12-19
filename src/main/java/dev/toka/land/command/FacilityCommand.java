@@ -404,7 +404,8 @@ public final class FacilityCommand extends Command {
                 }
                 case "menu" -> {
                     if (args.length > 2) { send(player, "command.usage"); return true; }
-                    plugin.facilityWindow().open(player, target(player, args.length == 2 ? args[1] : null));
+                    if (args.length == 1) plugin.facilityWindow().list(player);
+                    else plugin.facilityWindow().open(player, target(player, args[1]));
                 }
                 case "lock" -> {
                     if (args.length > 3) { send(player, "command.usage"); return true; }

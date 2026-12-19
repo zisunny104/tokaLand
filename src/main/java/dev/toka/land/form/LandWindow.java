@@ -56,8 +56,9 @@ public final class LandWindow implements Listener {
     String text(Player player, String key, Object... args) { return plugin.texts().text(player, key, args); }
 
     void show(Player player, FormWindow window, Consumer<FormResponse> handler) {
+        if (player.showFormWindow(window) < 0) return;
+        synchronized (open) { open.values().removeIf(entry -> entry.player() == player); }
         open.put(window, new Entry(player, handler));
-        player.showFormWindow(window);
     }
 
     void run(Player player, String command) { plugin.getServer().dispatchCommand(player, command); }
@@ -115,6 +116,8 @@ public final class LandWindow implements Listener {
     }
 
     private void list(Player player, int page, String query) {
+        if (!player.hasPermission("tokaland.use") && !player.hasPermission("tokaland.admin")) { player.sendMessage(text(player, "command.denied")); return; }
+        if (!plugin.isReady()) { player.sendMessage(text(player, "ui.unavailable", "tokaLand")); return; }
         UUID me = player.getUniqueId();
         List<LandClaim> owned = plugin.index().ownedBy(me).stream()
                 .filter(claim -> LeaseInput.matches(query, claim.name(), claim.id().toString()))
@@ -140,10 +143,11 @@ public final class LandWindow implements Listener {
         plugin.index().memberOf(me).stream().filter(claim -> !ownedIds.contains(claim.id()) && LeaseInput.matches(query, claim.name(), claim.id().toString()))
                 .sorted(Comparator.comparing(LandClaim::name, String.CASE_INSENSITIVE_ORDER))
                 .forEach(claim -> rows.add(new Row(claim.name() + " (" + text(player, "window.memberTag") + ")", icon(claim, false), () -> detail(player, claim.id(), page, query))));
-        List<Row> fixed = List.of(
+        List<Row> fixed = new ArrayList<>(List.of(
                 new Row(text(player, "window.search"), "textures/ui/magnifyingGlass", () -> searchForm(player, query, q -> list(player, 0, q))),
                 new Row(text(player, "window.leaseMenu"), "textures/items/emerald", () -> lease.menu(player)),
-                new Row(text(player, "aw.title"), "textures/items/gold_nugget", () -> auction.list(player, 0, "", () -> list(player, page, query))));
+                new Row(text(player, "aw.title"), "textures/items/gold_nugget", () -> auction.list(player, 0, "", () -> list(player, page, query)))));
+        if (player.hasPermission("tokaland.admin")) fixed.add(new Row(text(player, "facility.window.listTitle"), "textures/items/minecart_normal", () -> plugin.facilityWindow().list(player)));
         String info = rows.isEmpty() ? text(player, "window.empty") : text(player, "window.listText", rows.size())
                 + (query.isEmpty() ? "" : "\n" + text(player, "window.filter", query));
         paged(player, text(player, "window.title"), info, fixed, rows, page, p -> list(player, p, query), query.isEmpty() ? null : () -> list(player, 0, ""));
@@ -266,8 +270,17 @@ public final class LandWindow implements Listener {
     }
 
     @EventHandler public void onResponse(PlayerFormRespondedEvent event) {
-        Entry entry = open.remove(event.getWindow());
-        if (entry == null || entry.player() != event.getPlayer() || event.wasClosed() || event.getResponse() == null) return;
+        Entry entry;
+        synchronized (open) {
+            entry = open.get(event.getWindow());
+            if (entry == null || entry.player() != event.getPlayer()) return;
+            open.remove(event.getWindow());
+        }
+        if (event.wasClosed() || event.getResponse() == null) return;
+        if (!event.getPlayer().hasPermission("tokaland.use") && !event.getPlayer().hasPermission("tokaland.admin")) {
+            event.getPlayer().sendMessage(text(event.getPlayer(), "command.denied"));
+            return;
+        }
         entry.handler().accept(event.getResponse());
     }
 

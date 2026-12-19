@@ -36,7 +36,7 @@ public final class LandCommand extends Command {
             new HelpPages.Section("auction","tokaland.use",true,List.of("auctionMenu","auctionStart","auctionBid","auctionCancel","auctionList","auctionInfo")),
             new HelpPages.Section("admin","tokaland.admin",true,List.of("grant","refund","reset","expand","clear","deleted","restore","settle","reload")),
             new HelpPages.Section("inspect","tokaland.inspect",true,List.of("status","adminList","adminInfo"))),(sender,key,args)->plugin.texts().text(sender,key,args));
-        setPermission("tokaland.use;tokaland.inspect");
+        setPermission("tokaland.use;tokaland.inspect;tokaland.admin");
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map would leave enum references dangling.
         var rebuiltParams = new java.util.HashMap<String, cn.nukkit.command.data.CommandParameter[]>();
         // One line in the usage list: the word, then the rest as free text. The words that follow are described by /land help.
@@ -146,8 +146,10 @@ public final class LandCommand extends Command {
         if(action.equals("expand"))return SelectionCommand.expand(plugin,sender,args,ClaimKind.PLAYER);
         if(Set.of("set","tpl","select","slt").contains(action))return purchaseCommand(sender,action,args);
         if(Set.of("deleted","restore","settle").contains(action))return adminTool(sender,action,args);
+        if(sender instanceof Player menuPlayer && (action.equals("menu")||action.equals("gui")) && args.length==1
+                && (sender.hasPermission("tokaland.use")||sender.hasPermission("tokaland.admin"))){plugin.window().open(menuPlayer);return true;}
         if(sender instanceof Player self&&sender.hasPermission("tokaland.use")){
-            if((action.equals("menu")||action.equals("gui"))&&args.length==1){plugin.window().open(self);return true;}
+
             if(action.equals("info")&&args.length==1)return tools.localInfo(self);
             if(action.equals("show")&&args.length==1)return tools.showHere(self);
             if(action.equals("list")&&args.length==2&&!args[1].chars().allMatch(Character::isDigit))return tools.ownerList(sender,args[1]);

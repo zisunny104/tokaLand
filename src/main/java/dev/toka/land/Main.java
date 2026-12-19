@@ -120,7 +120,6 @@ public final class Main extends PluginBase {
         plugins.registerEvents(topbar, this);
         plugins.registerEvents(window, this);
         facilityWindow = new dev.toka.land.form.FacilityWindow(this);
-        plugins.registerEvents(facilityWindow, this);
         plugins.registerEvents(trading, this);
         plugins.registerEvents(management, this);
         plugins.registerEvents(new PlayerProtectionListener(this), this);
