@@ -459,3 +459,10 @@ select:
   expanded: "Added selection ${1} to ${0}."
   wrongWorld: "The new selection must be in ${0}."
   worldUnavailable: "World ${0} is not loaded."
+
+
+entry:
+  description: 'Land claims, shared access, leases, auctions and public facilities.'
+  help: '/land help View commands'
+  playerOnly: 'This command is only available in game.'
+  menu: '/land menu Open player menu'

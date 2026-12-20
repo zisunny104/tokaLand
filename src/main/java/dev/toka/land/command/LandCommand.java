@@ -129,6 +129,12 @@ public final class LandCommand extends Command {
     }
     @Override public boolean execute(CommandSender sender,String label,String[] args) {
         if(!testPermissionSilent(sender)){send(sender,"command.denied");return true;}
+        if (args.length == 0) {
+            send(sender,"entry.description");
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokaland.use") || sender.hasPermission("tokaland.admin"))) send(sender,"entry.menu");
+            send(sender,"entry.help");
+            return true;
+        }
         String action=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);
         if(action.equals("help")){help.show(sender,args.length>1?java.util.Arrays.copyOfRange(args,1,args.length):new String[0]);return true;}
         if(action.equals("reload")&&args.length==1){

@@ -70,3 +70,10 @@ Java 版本見 `pom.xml`。建置：`build.ps1`。
 以 [GNU General Public License v3.0](LICENSE) 授權。
 
 Copyright © zisunny104 與貢獻者。
+
+
+## 指令入口
+
+`/land` 顯示插件簡介與可用入口，`/land help` 查看完整指令說明。
+`/land menu` 開啟一般視窗，依原有功能權限提供操作。
+後台使用文字指令；視窗需在遊戲內開啟。

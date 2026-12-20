@@ -464,3 +464,10 @@ select:
   expanded: "已為「${0}」追加選區 ${1}。"
   wrongWorld: "新選區須位於領地所在的世界「${0}」。"
   worldUnavailable: "世界「${0}」尚未載入。"
+
+
+entry:
+  description: '領地與設施插件，提供圈地、分享、出租與拍賣。'
+  help: '/land help 查看指令說明'
+  playerOnly: '只能在遊戲內使用。'
+  menu: '/land menu 開啟一般視窗'
