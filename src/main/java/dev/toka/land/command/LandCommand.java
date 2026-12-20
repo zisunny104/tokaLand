@@ -133,6 +133,7 @@ public final class LandCommand extends Command {
             send(sender,"entry.description");
             if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokaland.use") || sender.hasPermission("tokaland.admin"))) send(sender,"entry.menu");
             send(sender,"entry.help");
+            if(sender instanceof Player && sender.hasPermission("tokaland.admin"))send(sender,"entry.facilities");
             return true;
         }
         String action=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);

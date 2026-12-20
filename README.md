@@ -7,7 +7,7 @@
 - **領地**：用選區工具（預設木鋤）選兩點後 `/land set <名稱>` 購買；成員與訪客分享、轉讓、傳送點。
 - **下級領地與租賃**：在自己的領地內切出一塊出租，細節見 [docs/LEASING.md](docs/LEASING.md)；成員見 [docs/MEMBERS.md](docs/MEMBERS.md)。
 - **拍賣**：空置的下級領地可拍賣，得標價是第一期租金。
-- **設施**：`/fac` 建立公共範圍，模式有 `open`、`protect`、`private`、`use`。`use` 模式下大家可使用與耕種，但不能改建築，管理員可從領地視窗進入設施管理，或輸入 `/fac menu` 開啟可搜尋、分頁的設施清單；`/fac menu <名稱或 ID>` 直接開啟該設施。「目前位置」會列出玩家腳部或腳下方塊命中的設施。各項使用開關僅在 `use` 模式生效。
+- **設施**：`/fac` 建立公共範圍，模式有 `open`、`protect`、`private`、`use`。`use` 模式下大家可使用與耕種，但不能改建築，管理員可從領地視窗進入設施管理，或輸入 `/fac admin` 開啟可搜尋、分頁的設施清單；`/fac admin <名稱或 ID>` 直接開啟該設施。「目前位置」會列出玩家腳部或腳下方塊命中的設施。各項使用開關僅在 `use` 模式生效。
 
 ## 常用指令
 
@@ -16,7 +16,7 @@
 | `/land menu` | 開啟領地視窗 | `tokaland.use` |
 | `/land info`、`/land show`、`/land list` | 查看領地與範圍 | `tokaland.use` |
 | `/land sub`、`/land lease`、`/land auction` | 下級領地、租賃、拍賣 | `tokaland.use` |
-| `/fac set <類型> [名稱]`、`/fac menu` | 在遊戲內建立與設定設施 | `tokaland.admin` |
+| `/fac set <類型> [名稱]`、`/fac admin` | 在遊戲內建立與設定設施 | `tokaland.admin` |
 | `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
 
 | `/land leave`、`tpaccess`、`lease info/cancel/release`、`auction info/cancel` | 不打領地名稱時，使用腳下的領地 | `tokaland.use` |
@@ -77,3 +77,5 @@ Copyright © zisunny104 與貢獻者。
 `/land` 顯示插件簡介與可用入口，`/land help` 查看完整指令說明。
 `/land menu` 開啟一般視窗，依原有功能權限提供操作。
 後台使用文字指令；視窗需在遊戲內開啟。
+
+`/fac` 顯示設施簡介與入口，`/fac admin` 開啟設施管理視窗，需具備 `tokaland.admin`。原有 `/fac menu` 仍可使用。

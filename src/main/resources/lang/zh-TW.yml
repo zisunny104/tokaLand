@@ -254,7 +254,7 @@ help:
   facRename: "§e/fac rename <名稱> <新名稱> §7- §b改名"
   facDel: "§e/fac del [名稱] [confirm] §7- §b刪除（永久、不退款）；名稱省略時為腳下的設施"
   facType: "§e/fac type [名稱] <類型> §7- §b改類型，範圍不變"
-  facMenu: "§e/fac menu [名稱] §7- §b開啟設施清單；指定名稱可設定保護與使用權限"
+  facMenu: "§e/fac admin [名稱] §7- §b開啟設施清單；指定名稱可設定保護與使用權限"
   facMode: "§e/fac mode [名稱] <open|protect|private|use> §7- §b設定誰能建造；use 可使用與耕種、不能改建築"
   facLock: "§e/fac lock [名稱] [on|off] §7- §b鎖定；鎖定中只能解鎖"
 grant:
@@ -471,3 +471,9 @@ entry:
   help: '/land help 查看指令說明'
   playerOnly: '只能在遊戲內使用。'
   menu: '/land menu 開啟一般視窗'
+  facilities: '/fac admin 開啟設施管理視窗'
+
+facilityEntry:
+  description: 公共設施範圍與使用設定管理。
+  help: '/fac help 查看指令說明'
+  admin: '/fac admin 開啟設施管理視窗'

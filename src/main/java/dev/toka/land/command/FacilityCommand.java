@@ -55,7 +55,7 @@ public final class FacilityCommand extends Command {
         parameters.put("info-at", new CommandParameter[]{word("info"),
                 CommandParameter.newType("position", CommandParamType.BLOCK_POSITION),
                 CommandParameter.newType("world", CommandParamType.STRING)});
-        for (String action : List.of("info", "show", "menu"))
+        for (String action : List.of("info", "show", "admin"))
             parameters.put(action, new CommandParameter[]{word(action), CommandParameter.newType("name", true, CommandParamType.STRING)});
         parameters.put("del", new CommandParameter[]{word("del"), CommandParameter.newType("name", true, CommandParamType.STRING), confirm()});
         parameters.put("resize", resizeParameters(CommandParameter.newType("name", CommandParamType.STRING),
@@ -113,7 +113,7 @@ public final class FacilityCommand extends Command {
         }
         if (names.length > 0) {
             var name = CommandParameter.newEnum("name", new CommandEnum("TokaFacNames", names));
-            for (String action : List.of("info", "show", "menu"))
+            for (String action : List.of("info", "show", "admin"))
                 listed.put(action + "-listed", new CommandParameter[]{word(action), name});
             listed.put("del-listed", new CommandParameter[]{word("del"), name, confirm()});
             listed.put("rename-listed", new CommandParameter[]{word("rename"), name, CommandParameter.newType("new", CommandParamType.STRING)});
@@ -138,7 +138,14 @@ public final class FacilityCommand extends Command {
             send(sender, "command.denied");
             return true;
         }
-        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+        if (args.length == 0) {
+            send(sender,"facilityEntry.description");
+            send(sender,"facilityEntry.help");
+            if(sender instanceof Player)send(sender,"facilityEntry.admin");
+            return true;
+        }
+        if(args[0].equalsIgnoreCase("admin")){args=args.clone();args[0]="menu";}
+        if (args[0].equalsIgnoreCase("help")) {
             help.show(sender, Arrays.copyOfRange(args, Math.min(1, args.length), args.length));
             return true;
         }
