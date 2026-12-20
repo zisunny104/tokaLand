@@ -271,9 +271,9 @@ remove:
 restore:
   listHeader: "§b[Land] Deleted claims, page ${0}/${1}, ${2} in all"
   listRow: "§7${0} §f${1} §7refund ${2} ${3}"
-  hint: "§7[Land] To undo: /land restore (the refund is not taken back)"
-  nothing: "§e[Land] Nothing to undo; see /land deleted for IDs."
-  done: "§a[Land] Claim ${0} restored. The refund paid at deletion (${1}) is not taken back."
+  hint: "§7[Land] /land restore restores the claim."
+  nothing: "§e[Land] No recent deletion. Use /land deleted to find claim IDs."
+  done: "§a[Land] Claim ${0} restored. Refund ${1} is not reclaimed."
   failed: "§c[Land] Cannot restore: ${0} ${1}"
 lease:
   releaseConfirm: '§e[Land] This ends the lease of "${0}"; paid rent is not returned. To confirm: /land lease release ${1}confirm'
