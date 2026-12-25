@@ -6,6 +6,15 @@ protection:
   growth:
     # 樹木／方塊擴散不得跨越領地命中邊界；領地內的自然生長保留。
     prevent-boundary-crossing: true
+  pistons:
+    # 活塞不得把方塊推出、推入或跨越不同命中領地（含活塞臂）。
+    prevent-boundary-crossing: true
+  fire:
+    # 火焰蔓延與岩漿引火不得跨越領地命中邊界。
+    prevent-boundary-spread: true
+  hoppers:
+    # 漏斗不得隔著領地邊界取放容器內的物品。
+    prevent-boundary-transfer: true
   entities:
     # 阻止生物在任何命中領地內踩踏耕地或觸發方塊互動。
     block-mob-interactions: true

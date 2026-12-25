@@ -38,7 +38,7 @@
 ## 設定 config.yml
 
 - `ownership.active`：`false` 為待命，只能檢視；確認沒有其他領地管理者後才改為 `true`。
-- `protection.*`：液體、生長、生物、雷擊與爆炸的防護。
+- `protection.*`：液體、生長、活塞、火焰蔓延、漏斗、生物、雷擊與爆炸的防護。
 - `facility.types`：設施類型與上下延伸格數。
 - `lease.*`：租期、寬限天數與拍賣。
 
