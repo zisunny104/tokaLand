@@ -3,15 +3,23 @@ protection:
   liquids:
     # 阻止水／岩漿跨入、跨出或跨越不同命中領地；同一組領地內流動保留。
     prevent-boundary-flow: true
+    # 領地外的水／岩漿不得使領地內的岩漿、水或混凝土粉末硬化。
+    prevent-boundary-hardening: true
   growth:
-    # 樹木／方塊擴散不得跨越領地命中邊界；領地內的自然生長保留。
+    # 樹木／植物生長（含瓜果）與方塊擴散不得跨越領地命中邊界；樹冠會跨界的樹整棵不長；領地內的自然生長保留。
     prevent-boundary-crossing: true
   pistons:
     # 活塞不得把方塊推出、推入或跨越不同命中領地（含活塞臂）。
     prevent-boundary-crossing: true
   fire:
-    # 火焰蔓延與岩漿引火不得跨越領地命中邊界。
+    # 火焰蔓延、燒毀方塊與岩漿引火不得跨越領地命中邊界。
     prevent-boundary-spread: true
+  dragon-eggs:
+    # 龍蛋不得瞬移跨越領地命中邊界。
+    prevent-boundary-teleport: true
+  falling-blocks:
+    # 從領地外落下的沙、礫石、鐵砧等不得在領地內落地成方塊，改為掉落物（雪層直接消失）。
+    prevent-boundary-landing: true
   hoppers:
     # 漏斗不得隔著領地邊界取放容器內的物品。
     prevent-boundary-transfer: true
