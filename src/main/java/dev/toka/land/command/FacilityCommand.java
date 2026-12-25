@@ -193,7 +193,7 @@ public final class FacilityCommand extends Command {
         }catch(IllegalStateException failure){send(sender,"purchase.unavailable",failure.getMessage());}
         return true;
     }
-    /** /fac add <type> <name> <x1 y1 z1> <x2 y2 z2> <world>; works from the console. */
+    /** /fac add &lt;type&gt; &lt;name&gt; &lt;x1 y1 z1&gt; &lt;x2 y2 z2&gt; &lt;world&gt;; works from the console. */
     private boolean add(CommandSender sender, String[] args) {
         if (args.length != 10) { send(sender, "help.facAdd"); return true; }
         return change(sender, "help.facAdd", "facility.ambiguous", () -> {
@@ -211,7 +211,7 @@ public final class FacilityCommand extends Command {
         });
     }
 
-    /** /fac resize <name> <x1 y1 z1> <x2 y2 z2> <world> [index] */
+    /** /fac resize &lt;name&gt; &lt;x1 y1 z1&gt; &lt;x2 y2 z2&gt; &lt;world&gt; [index] */
     private boolean resize(CommandSender sender, String[] args) {
         if (args.length != 9 && args.length != 10) { send(sender, "help.facResize"); return true; }
         return change(sender, "help.facResize", "facility.ambiguous", () -> {
@@ -293,7 +293,7 @@ public final class FacilityCommand extends Command {
         return true;
     }
 
-    /** /fac info [name or ID], or /fac info <x y z> <world>; without arguments the player's own position. */
+    /** /fac info [name or ID], or /fac info &lt;x y z&gt; &lt;world&gt;; without arguments the player's own position. */
     private boolean info(CommandSender sender, String[] args) {
         try {
             List<LandClaim> claims;
