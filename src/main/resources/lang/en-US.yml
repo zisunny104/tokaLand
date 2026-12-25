@@ -472,3 +472,23 @@ facilityEntry:
   description: Public facility areas and access settings.
   help: '/fac help View commands'
   admin: '/fac admin Open facility administration'
+plan:
+  missing: '§ePlan was requested but is not ready; §a/${0} plan mode auto§e detects it automatically'
+  detected: '§bPlan detected, mode §a${0}§b; §a/${1} plan status§b shows the settings'
+  configureFailed: '§ePlan setup not completed: §a${0}'
+  noPermission: '§cYou do not have permission to manage the Plan display.'
+  configured: '§aPlan settings saved; /${0} plan status to view.'
+  usage: '§e/${0} plan status | mode <auto|enable|disable> | fields <all|none|fields...>'
+  ready: '§bPlan link information enabled'
+  unsupported: '§ePlan has no DataExtension Builder API; link information skipped'
+  unavailable: '§ePlan link information unavailable: §a${0}'
+  holdings: 'Claims held'
+  playerClaims: 'Player claims'
+  publicClaims: 'Public claims'
+  facilities: 'Facilities'
+  subClaims: 'Sub-claims'
+  leased: 'Let'
+  forRent: 'For rent'
+  auctions: 'Running auctions'
+  column:
+    player: 'Player'

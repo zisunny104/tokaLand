@@ -477,3 +477,23 @@ facilityEntry:
   description: 公共設施範圍與使用設定管理。
   help: '/fac help 查看指令說明'
   admin: '/fac admin 開啟設施管理視窗'
+plan:
+  missing: '§e已要求啟用 Plan，但 Plan 尚未就緒；§a/${0} plan mode auto§e 可改為自動偵測'
+  detected: '§b已偵測到 Plan，模式 §a${0}§b；§a/${1} plan status§b 可查看設定'
+  configureFailed: '§ePlan 設定未完成：§a${0}'
+  noPermission: '§c沒有管理 Plan 展示的權限。'
+  configured: '§aPlan 設定已儲存；/${0} plan status 可查看。'
+  usage: '§e/${0} plan status | mode <auto|enable|disable> | fields <all|none|欄位...>'
+  ready: '§bPlan 綁定資訊整合已啟用'
+  unsupported: '§ePlan 缺少 DataExtension Builder API，略過綁定資訊整合'
+  unavailable: '§ePlan 綁定資訊暫時不可用：§a${0}'
+  holdings: '持有領地數'
+  playerClaims: '玩家領地'
+  publicClaims: '公共領地'
+  facilities: '公共設施'
+  subClaims: '子領地'
+  leased: '出租中'
+  forRent: '招租中'
+  auctions: '拍賣中'
+  column:
+    player: '玩家'

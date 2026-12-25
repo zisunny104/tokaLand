@@ -30,6 +30,7 @@ public final class Auctions {
     private final Main plugin;
     private final Leases leases;
     private final AuctionBook book;
+    public java.util.List<Auction> allAuctions() { return java.util.List.copyOf(book.all()); }
     private final AuctionSchedule schedule = new AuctionSchedule();
     /** auctions with something still to do besides waiting for the end: a pending bid, refunds, settlement, or an end that has come */
     private final Set<String> work = ConcurrentHashMap.newKeySet();

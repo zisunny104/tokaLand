@@ -95,6 +95,7 @@ public final class Main extends PluginBase {
             trading.connectEconomy();
             legacyLink.connect();
             registerCommand();
+            startPlan();
             getServer().getScheduler().scheduleRepeatingTask(this, () -> {
                 if (!lands.healthy()) lands.recover().thenAccept(ok -> { if (ok) texts.info("log.recovered"); });
                 trading.maintain();
@@ -160,6 +161,7 @@ public final class Main extends PluginBase {
 
     @Override public void onDisable() {
         ready = false;
+        closePlan();
         if (flight != null) flight.release();
         if (legacyLink != null) legacyLink.disconnect();
         try {
@@ -194,6 +196,81 @@ public final class Main extends PluginBase {
         if (store != null) try { store.close(); } catch (IOException error) { texts.error("log.storeCloseFailed", error); }
     }
 
+    private AutoCloseable plan;
+    private dev.toka.land.plan.PlanControl planControl;
+    private volatile dev.toka.land.plan.PlanSnapshot planSnapshot;
+    private static final Set<String> PLAN_FIELDS = Set.of("claims", "lettings", "holdings");
+
+    public dev.toka.land.plan.PlanControl planControl() { return planControl; }
+
+    private void startPlan() {
+        planControl = new dev.toka.land.plan.PlanControl(this, this::refreshPlan, () -> PLAN_FIELDS,
+                (key, args) -> texts.message(getConfig().getString("language", "zh-TW"), key, args), "land");
+        getServer().getPluginManager().registerEvents(new cn.nukkit.event.Listener() {
+            @cn.nukkit.event.EventHandler public void enabled(cn.nukkit.event.plugin.PluginEnableEvent event) {
+                if ("Plan".equals(event.getPlugin().getName())) refreshPlan();
+            }
+            @cn.nukkit.event.EventHandler public void disabled(cn.nukkit.event.plugin.PluginDisableEvent event) {
+                if ("Plan".equals(event.getPlugin().getName())) closePlan();
+            }
+        }, this);
+        getServer().getScheduler().scheduleRepeatingTask(this, this::publishPlan, 20 * 60);
+        refreshPlan();
+    }
+
+    private void refreshPlan() {
+        closePlan();
+        try {
+            if (!planControl.shouldRegister()) return;
+            publishPlan();
+            Set<String> fields = new java.util.HashSet<>();
+            for (String field : PLAN_FIELDS) if (planControl.options().has(field)) fields.add(field);
+            var extension = new dev.toka.land.plan.PlanExtension(fields, () -> planSnapshot, key -> texts.message(getConfig().getString("language", "zh-TW"), key));
+            if (extension.register()) { plan = extension; planControl.registered(true); texts.info("plan.ready"); }
+            else texts.warn("plan.unsupported");
+        } catch (RuntimeException | LinkageError error) {
+            texts.warn("plan.unavailable", error.getClass().getSimpleName());
+        }
+    }
+
+    private void closePlan() {
+        if (planControl != null) planControl.registered(false);
+        if (plan == null) return;
+        try { plan.close(); }
+        catch (Exception | LinkageError error) { texts.warn("plan.unavailable", error.getClass().getSimpleName()); }
+        finally { plan = null; }
+    }
+
+    /** Counts on the main thread, where claims and leases may be read. */
+    private void publishPlan() {
+        if (!isReady() || leases == null || auctions == null) return;
+        long players = 0, open = 0, facilities = 0, subs = 0;
+        var holdings = new java.util.HashMap<UUID, Long>();
+        var names = new java.util.HashMap<UUID, String>();
+        for (LandClaim claim : allClaims()) {
+            if (claim.parentClaimId() != null) { subs++; continue; }
+            switch (claim.kind()) {
+                case PLAYER -> players++;
+                case PUBLIC -> open++;
+                case FACILITY -> facilities++;
+            }
+            if (claim.showsPersonalTopbar() && claim.ownerId() != null) {
+                holdings.merge(claim.ownerId(), 1L, Long::sum);
+                if (claim.ownerNameSnapshot() != null) names.put(claim.ownerId(), claim.ownerNameSnapshot());
+            }
+        }
+        long leased = 0, forRent = 0;
+        for (var lease : leases.allLeases()) {
+            if (dev.toka.land.lease.Lease.LEASED.equals(lease.state) || dev.toka.land.lease.Lease.GRACE.equals(lease.state)) leased++;
+            else if (dev.toka.land.lease.Lease.VACANT.equals(lease.state)) forRent++;
+        }
+        long running = auctions.allAuctions().stream().filter(dev.toka.land.lease.Auction::active).count();
+        var largest = holdings.entrySet().stream().filter(entry -> names.containsKey(entry.getKey()))
+                .sorted(java.util.Map.Entry.<UUID, Long>comparingByValue().reversed()).limit(10)
+                .map(entry -> new dev.toka.land.plan.PlanSnapshot.Holder(names.get(entry.getKey()), entry.getValue())).toList();
+        planSnapshot = new dev.toka.land.plan.PlanSnapshot(players, open, facilities, subs, leased, forRent, running, holdings, largest);
+    }
+
     /** /land reload: reads config and language files again and rebuilds what was built from them. */
     public void reloadSettings() {
         reloadConfig();
@@ -205,6 +282,7 @@ public final class Main extends PluginBase {
         trading.reloadPricing();
         facilities.reload(config);
         texts.clear();
+        if (planControl != null) refreshPlan();
     }
 
     // ---- State and internal accessors -------------------------------------------------------------------------

@@ -79,3 +79,7 @@ Copyright © zisunny104 與貢獻者。
 後台使用文字指令；視窗需在遊戲內開啟。
 
 `/fac` 顯示設施簡介與入口，`/fac admin` 開啟設施管理視窗，需具備 `tokaland.admin`。原有 `/fac menu` 仍可使用。
+
+## Plan 整合
+
+在 Plan 網頁顯示領地各類型數量、出租與拍賣中數量、玩家持有領地數與前十名，不含座標。欄位：claims、lettings、holdings。管理指令（tokaland.admin）：`/land plan status`、`/land plan mode <auto|enable|disable>`、`/land plan fields <all|none|欄位...>`。

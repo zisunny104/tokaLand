@@ -40,7 +40,7 @@ public final class LandCommand extends Command {
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map would leave enum references dangling.
         var rebuiltParams = new java.util.HashMap<String, cn.nukkit.command.data.CommandParameter[]>();
         // One line in the usage list: the word, then the rest as free text. The words that follow are described by /land help.
-        rebuiltParams.put("action",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandAction",new String[]{"help","menu","info","show","list","select","set","tpl","rename","del","give","type","group","leave","tpaccess","fly","sub","lease","auction","status","grant","refund","reset","expand","clear","deleted","restore","settle","reload"})),
+        rebuiltParams.put("action",new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLandAction",new String[]{"help","menu","info","show","list","select","set","tpl","rename","del","give","type","group","leave","tpaccess","fly","sub","lease","auction","status","grant","refund","reset","expand","clear","deleted","restore","settle","reload","plan"})),
             CommandParameter.newType("arguments",true,CommandParamType.RAWTEXT)});
         // The words used most get a line of their own so that their arguments are hinted; the rest are described by /land help.
         for(String word:List.of("menu","info","show"))rebuiltParams.put(word,new CommandParameter[]{CommandParameter.newEnum("action",new CommandEnum("TokaLand"+word,new String[]{word}))});
@@ -137,6 +137,7 @@ public final class LandCommand extends Command {
             return true;
         }
         String action=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);
+        if(plugin.planControl()!=null&&plugin.planControl().command(sender,args,"tokaland.admin"))return true;
         if(action.equals("help")){help.show(sender,args.length>1?java.util.Arrays.copyOfRange(args,1,args.length):new String[0]);return true;}
         if(action.equals("reload")&&args.length==1){
             if(!sender.hasPermission("tokaland.admin")){send(sender,"command.denied");return true;}

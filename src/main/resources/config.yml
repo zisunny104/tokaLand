@@ -90,3 +90,8 @@ pricing:
 legacy:
   # tokaProfiles 接手舊名稱後，先等這麼多 tick（20 tick = 1 秒）把同時到來的接手合併，再用一次寫入一併換成帳號；範圍 1～1200。
   batch-delay-ticks: 40
+
+# Plan 網頁的展示。mode：auto 偵測到 Plan 就啟用；enable 未就緒時提示；disable 不發布。fields：all | none | 欄位清單。
+plan:
+  mode: auto
+  fields: all
