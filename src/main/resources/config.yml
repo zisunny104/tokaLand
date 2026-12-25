@@ -20,6 +20,9 @@ protection:
   falling-blocks:
     # 從領地外落下的沙、礫石、鐵砧等不得在領地內落地成方塊，改為掉落物（雪層直接消失）。
     prevent-boundary-landing: true
+  dispensers:
+    # 發射器、投擲器不得隔著領地邊界作用（倒水、岩漿、點火、放方塊、收液體、投入容器）。需要有發射事件的核心。
+    prevent-boundary-crossing: true
   hoppers:
     # 漏斗不得隔著領地邊界取放容器內的物品。
     prevent-boundary-transfer: true

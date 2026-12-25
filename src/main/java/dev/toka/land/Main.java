@@ -127,6 +127,12 @@ public final class Main extends PluginBase {
         flight = new dev.toka.land.protection.FlightListener(this);
         plugins.registerEvents(flight, this);
         plugins.registerEvents(new NaturalChangeListener(this), this);
+        try {
+            Class.forName("cn.nukkit.event.block.BlockDispenseEvent", false, getClass().getClassLoader());
+            plugins.registerEvents(new dev.toka.land.protection.DispenseListener(this), this);
+        } catch (ClassNotFoundException ignored) {
+            // older cores have no dispense event
+        }
         var explosions = new ExplosionProtectionListener(Main::ownsLand, queries::cancelUnknownBlastRange,
                 queries::cancelEntityExplosion, () -> getServer().getTick(), key -> texts.warn(key));
         plugins.registerEvents(explosions, this);
