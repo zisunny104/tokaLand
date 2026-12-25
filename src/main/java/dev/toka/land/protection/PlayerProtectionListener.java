@@ -1,6 +1,15 @@
 package dev.toka.land.protection;
 
 import cn.nukkit.Player;
+import cn.nukkit.block.Block;
+import cn.nukkit.block.BlockBed;
+import cn.nukkit.block.BlockChest;
+import cn.nukkit.block.BlockDoor;
+import cn.nukkit.block.BlockDoublePlant;
+import cn.nukkit.item.*;
+import cn.nukkit.math.BlockFace;
+import cn.nukkit.event.player.PlayerBucketEmptyEvent;
+import cn.nukkit.event.player.PlayerBucketFillEvent;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.item.EntityBoat;
 import cn.nukkit.entity.item.EntityChestBoat;
@@ -63,9 +72,77 @@ public final class PlayerProtectionListener implements Listener {
         return on;
     }
     @EventHandler(ignoreCancelled=true)
-    public void onBreak(BlockBreakEvent event){build(event,event.getPlayer(),event.getBlock(),()->UseRules.mayHarvest(event.getBlock())?UseFeature.HARVEST:null);}
+    public void onBreak(BlockBreakEvent event){
+        var block=event.getBlock();
+        build(event,event.getPlayer(),block,()->UseRules.mayHarvest(block)?UseFeature.HARVEST:null);
+        // The other half of a door, bed or tall plant goes with it, and may stand in another claim.
+        var other=otherHalf(block);
+        if(other!=null)build(event,event.getPlayer(),other,()->UseRules.mayHarvest(block)?UseFeature.HARVEST:null);
+    }
     @EventHandler(ignoreCancelled=true)
-    public void onPlace(BlockPlaceEvent event){build(event,event.getPlayer(),event.getBlock(),()->UseRules.mayPlant(event.getBlock())?UseFeature.PLANT:null);}
+    public void onPlace(BlockPlaceEvent event){
+        var block=event.getBlock();
+        java.util.function.Supplier<UseFeature> farming=()->UseRules.mayPlant(block)?UseFeature.PLANT:null;
+        build(event,event.getPlayer(),block,farming);
+        for(var also:alsoTaken(event.getPlayer(),block))build(event,event.getPlayer(),also,farming);
+    }
+    /** The second cell of a two-cell block that is already there; null for any other block. */
+    private static Position otherHalf(Block block){
+        if(block instanceof BlockDoor||block instanceof BlockDoublePlant)return beside(block,(block.getDamage()&0x08)!=0?BlockFace.DOWN:BlockFace.UP);
+        if(block instanceof BlockBed){
+            var facing=BlockFace.fromHorizontalIndex(block.getDamage()&0x03);
+            return beside(block,(block.getDamage()&0x08)!=0?facing.getOpposite():facing);
+        }
+        return null;
+    }
+    /** What a placement reaches besides its own cell: a second half, or the chest it would join into a double chest. */
+    private static List<Position> alsoTaken(Player player,Block block){
+        if(block instanceof BlockDoor||block instanceof BlockDoublePlant)return List.of(beside(block,BlockFace.UP));
+        if(block instanceof BlockBed)return player==null?List.of():List.of(beside(block,player.getHorizontalFacing()));
+        if(!(block instanceof BlockChest)||block.getLevel()==null)return List.of();
+        List<Position> joined=new ArrayList<>();
+        for(var face:BlockFace.Plane.HORIZONTAL){
+            var at=beside(block,face);
+            if(block.getLevel().getBlockIdAt(at.getFloorX(),at.getFloorY(),at.getFloorZ())==block.getId())joined.add(at);
+        }
+        return joined;
+    }
+    private static Position beside(Position at,BlockFace face){
+        return new Position(at.x+face.getXOffset(),at.y+face.getYOffset(),at.z+face.getZOffset(),at.level);
+    }
+    /**
+     * A use that changes a cell other than the one clicked takes the same right there as on the clicked block, so
+     * nothing is poured, lit or set down across a claim's edge by clicking next to it.
+     */
+    private void reach(Event event,Player player,Position target,UseFeature feature){
+        enforce(event,player,target,ClaimPermission.INTERACT);
+        guard(event,player,target,()->feature);
+    }
+    @EventHandler(ignoreCancelled=true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event){
+        var at=event.getBlockClicked();
+        reach(event,event.getPlayer(),at,UseFeature.LIQUID);
+    }
+    /** Filling takes the liquid either from the cell beside the clicked block or from the clicked block itself. */
+    @EventHandler(ignoreCancelled=true)
+    public void onBucketFill(PlayerBucketFillEvent event){
+        var at=event.getBlockClicked();
+        reach(event,event.getPlayer(),at,UseFeature.LIQUID);
+        if(event.getBlockFace()!=null)reach(event,event.getPlayer(),beside(at,event.getBlockFace().getOpposite()),UseFeature.LIQUID);
+    }
+    /** Flint and steel and fire charges; fire that spreads by itself belongs to the natural changes. */
+    @EventHandler(ignoreCancelled=true)
+    public void onIgnite(BlockIgniteEvent event){
+        if(event.getEntity() instanceof Player player)reach(event,player,event.getBlock(),UseFeature.LIQUID);
+    }
+    /** The switch for setting an entity down with this item; null for items that set none down. */
+    private static UseFeature placing(Item item){
+        if(item instanceof ItemPainting||item instanceof ItemArmorStand)return UseFeature.DECOR;
+        if(item instanceof ItemSpawnEgg)return UseFeature.LIQUID;
+        if(item instanceof ItemBoat||item instanceof ItemMinecart||item instanceof ItemMinecartChest||item instanceof ItemMinecartHopper
+            ||item instanceof ItemMinecartTNT||item instanceof ItemEndCrystal)return UseFeature.INTERACT;
+        return null;
+    }
     /** Building, with the planting and harvesting a facility in USE mode may let anyone do. */
     private void build(Event event,Player player,Position target,Supplier<UseFeature> farming){
         if(event.isCancelled()||!active.getAsBoolean())return;
@@ -97,9 +174,12 @@ public final class PlayerProtectionListener implements Listener {
         if(action==PlayerInteractEvent.Action.LEFT_CLICK_AIR||action==PlayerInteractEvent.Action.RIGHT_CLICK_AIR)return;
         var block=event.getBlock();
         enforce(event,event.getPlayer(),block,ClaimPermission.INTERACT);
-        if(action==PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK)
+        if(action==PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK){
             guard(event,event.getPlayer(),block,()->UseRules.needed(block,event.getItem(),
                 block.getLevel()!=null&&block.getLevel().getBlockEntity(block) instanceof cn.nukkit.inventory.InventoryHolder));
+            var feature=placing(event.getItem());
+            if(feature!=null&&event.getFace()!=null)reach(event,event.getPlayer(),beside(block,event.getFace()),feature);
+        }
         else if(action==PlayerInteractEvent.Action.PHYSICAL)
             guard(event,event.getPlayer(),block,()->block.getId()==cn.nukkit.block.Block.FARMLAND?null:UseFeature.INTERACT);
     }

@@ -1,7 +1,6 @@
 package dev.toka.land;
 
 import cn.nukkit.Player;
-import cn.nukkit.block.Block;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.level.Position;
 import com.google.gson.JsonArray;
@@ -100,7 +99,7 @@ public final class ProtectionQueries {
     }
 
     /** True when a spreading change would move between different sets of claims, in or out. */
-    public boolean crossesBoundary(Block from, Block to, String configKey) {
+    public boolean crossesBoundary(Position from, Position to, String configKey) {
         if (!Main.ownsLand() || !plugin.getConfig().getBoolean(configKey, true) || from == null || to == null
                 || from.getLevel() == null || to.getLevel() == null) return false;
         var index = plugin.index();
