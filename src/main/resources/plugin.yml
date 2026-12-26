@@ -1,6 +1,6 @@
 name: tokaLand
 main: dev.toka.land.Main
-version: 0.3.51
+version: 0.3.52
 api: ["1.0.4"]
 load: POSTWORLD
 softdepend: [BoundingBoxAPI, tokaDisplay, tokaProfiles, tokaWorlds, tokaEconomy]
