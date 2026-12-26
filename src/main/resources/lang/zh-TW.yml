@@ -469,7 +469,6 @@ select:
 entry:
   description: '領地與設施插件，提供圈地、分享、出租與拍賣。'
   help: '/land help 查看指令說明'
-  playerOnly: '只能在遊戲內使用。'
   menu: '/land menu 開啟一般視窗'
   facilities: '/fac admin 開啟設施管理視窗'
 

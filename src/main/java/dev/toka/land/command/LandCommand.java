@@ -289,10 +289,6 @@ public final class LandCommand extends Command {
             return true;
         }catch(RuntimeException failure){send(player,"purchase.unavailable",failure.getMessage());return true;}
     }
-    /**
-     * Whether to go ahead. A confirm that names the claim is enough (the window has already asked); one without a name
-     * must be for the claim that was just shown. Otherwise the question is remembered for the next confirm.
-     */
     /** The claim each administrator (console: the zero id) deleted last, for a restore without an id. */
     private final java.util.Map<UUID,UUID> lastDeleted=new java.util.HashMap<>();
     private void deletedBy(CommandSender sender,UUID claim){
@@ -300,6 +296,10 @@ public final class LandCommand extends Command {
         lastDeleted.put(sender instanceof Player player?player.getUniqueId():new UUID(0,0),claim);
         send(sender,"restore.hint");
     }
+    /**
+     * Whether to go ahead. A confirm that names the claim is enough (the window has already asked); one without a name
+     * must be for the claim that was just shown. Otherwise the question is remembered for the next confirm.
+     */
     private boolean confirmed(Player player,String action,LandClaim claim,boolean confirm,boolean named){
         String question=action+" "+claim.id(),before=asked.remove(player.getUniqueId());
         if(confirm&&(named||question.equals(before)))return true;

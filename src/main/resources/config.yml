@@ -54,7 +54,6 @@ storage:
 
 display:
   player-land-topbar: true
-  public-land-topbar: false
 
 selection:
   enabled: true

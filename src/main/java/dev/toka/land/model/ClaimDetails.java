@@ -2,8 +2,9 @@ package dev.toka.land.model;
 
 import java.util.*;
 
-/** Native Land data; legacy extraction and identity resolution are performed by the caller. */
 /**
+ * Native Land data; legacy extraction and identity resolution are performed by the caller.
+ *
  * @param refundValue what deleting the claim pays back, fixed when it was bought (null: a claim from before this existed)
  * @param refundSource the account that paid for it and pays the refund; null when nothing holds the money
  * @param teleportAccess who may use the teleport point, a {@link TeleportAccess} name; null: what the claim always had (see {@link TeleportAccess#of})

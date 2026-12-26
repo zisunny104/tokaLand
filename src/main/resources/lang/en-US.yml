@@ -464,7 +464,6 @@ select:
 entry:
   description: 'Land claims, shared access, leases, auctions and public facilities.'
   help: '/land help View commands'
-  playerOnly: 'This command is only available in game.'
   menu: '/land menu Open player menu'
   facilities: '/fac admin Open facility administration'
 

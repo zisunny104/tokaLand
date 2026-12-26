@@ -4,7 +4,6 @@ import cn.nukkit.Player;
 import cn.nukkit.utils.Config;
 import dev.toka.land.model.*;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 
 /** Roads, rails and other facility claims, created by administrators from the selection tool. */
@@ -178,6 +177,4 @@ public final class Facilities {
         LandClaim claim = find(idOrName);
         return lands.edit(claim, ClaimEdits.policy(claim, new AccessPolicy(claim.accessPolicy().mode(), locked)));
     }
-
-    public String names() { return types.names().stream().collect(Collectors.joining(", ")); }
 }

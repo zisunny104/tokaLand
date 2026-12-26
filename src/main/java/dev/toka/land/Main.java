@@ -52,8 +52,6 @@ public final class Main extends PluginBase {
     private volatile boolean ownership;
     private volatile boolean maintenanceLocked;
 
-    private StatusFile statusFile;
-
     private java.util.Map<String, Object> statusFields() {
         var m = new java.util.LinkedHashMap<String, Object>();
         m.put("online", getServer().getOnlinePlayers().size());
@@ -61,7 +59,7 @@ public final class Main extends PluginBase {
     }
 
     @Override public void onEnable() {
-        statusFile = StatusFile.start(this, this::statusFields);
+        StatusFile.start(this, this::statusFields);
         instance = this;
         saveDefaultConfig();
         playerNames = new PlayerNames(getServer());
@@ -323,12 +321,10 @@ public final class Main extends PluginBase {
     public Texts texts() { return texts; }
     public ProtectionQueries queries() { return queries; }
     public LandWindow window() { return window; }
-
-    // ---- Entry points other plugins call by reflection; names and signatures are a contract --------------------
-
-    /** Main-thread API. UNAVAILABLE must never be interpreted as permission to edit. */
     private dev.toka.land.form.FacilityWindow facilityWindow;
     public dev.toka.land.form.FacilityWindow facilityWindow() { return facilityWindow; }
+
+    // ---- Entry points other plugins call by reflection; names and signatures are a contract --------------------
 
     /** Whether the player is the owner of the claim, counting an owner inherited from the claim around it. */
     public static boolean ownsClaim(java.util.UUID player, String claimId) {
@@ -353,6 +349,7 @@ public final class Main extends PluginBase {
         return main.management.fly(claim, value);
     }
 
+    /** Main-thread API. UNAVAILABLE must never be interpreted as permission to edit. */
     public static String queryProtectionJson(Player player, String world, int x, int y, int z, String action) {
         Main main = instance;
         if (main == null || !ownsLand()) return ProtectionQueries.notActive();

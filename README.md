@@ -18,12 +18,13 @@
 | `/land sub`、`/land lease`、`/land auction` | 下級領地、租賃、拍賣 | `tokaland.use` |
 | `/fac set <類型> [名稱]`、`/fac admin` | 在遊戲內建立與設定設施 | `tokaland.admin` |
 | `/fac add`、`list`、`info`、`resize`、`rename`、`mode`、`del <名稱> confirm` | 管理設施，主控台可用 | `tokaland.admin` |
-
 | `/land leave`、`tpaccess`、`lease info/cancel/release`、`auction info/cancel` | 不打領地名稱時，使用腳下的領地 | `tokaland.use` |
 | `/land del [領地\|ID] [norefund]` | 刪除領地並退款；管理員刪除他人領地時備份並退款給擁有者，可用 `/land restore` 還原最近刪除的領地；退款不自動收回 | `tokaland.use` |
 | `/land leave`、`lease release` | 需再輸入 `confirm` 才執行 | `tokaland.use` |
 
 完整指令用 `/land help`、`/fac help` 查看。
+
+另有兩個管理權限，預設 OP：`tokaland.inspect` 可在待命時檢視資料；`tokaland.lock-bypass` 可申請限時繞過 LOCK，仍須明確啟用及確認稽核紀錄。
 
 ## 領地飛行
 
@@ -41,6 +42,10 @@
 - `protection.*`：液體流動與硬化、生長、活塞、發射器與投擲器、火焰蔓延與燒毀、龍蛋瞬移、落下方塊、漏斗、生物、雷擊與爆炸的防護。
 - `facility.types`：設施類型與上下延伸格數。
 - `lease.*`：租期、寬限天數與拍賣。
+- `pricing.*`：購地貨幣、立體與平面單價、刪除退款比例。
+- `selection.*`：選區工具，以及新選區是否預設忽略高度。
+- `display.player-land-topbar`：頂端是否顯示所在的玩家領地，需要 tokaDisplay。
+- `legacy.batch-delay-ticks`：舊名稱換成帳號前的合併等待時間。
 
 ## 依賴
 
